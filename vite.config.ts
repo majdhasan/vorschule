@@ -20,8 +20,8 @@ export default defineConfig({
         short_name: 'Berli',
         description: 'Spielerisch fit für die Schule – auf Deutsch oder Italienisch',
         lang: 'de',
-        theme_color: '#58CC02',
-        background_color: '#ffffff',
+        theme_color: '#F2A93B',
+        background_color: '#FFF8EC',
         display: 'standalone',
         orientation: 'any',
         icons: [

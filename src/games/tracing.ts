@@ -119,7 +119,7 @@ export function drawHints(ctx: CanvasRenderingContext2D, px: number, strokes: St
   ctx.clearRect(0, 0, px, px)
   fit(ctx, px)
   // direction chevrons (›) – unambiguous on diagonals and curves, unlike small triangles
-  ctx.strokeStyle = '#ff9600'
+  ctx.strokeStyle = '#C2577E'
   ctx.lineWidth = 2.4
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
@@ -140,7 +140,7 @@ export function drawHints(ctx: CanvasRenderingContext2D, px: number, strokes: St
   let num = 0
   strokes.forEach((st, i) => {
     const [sx, sy] = st.pts[0]
-    ctx.fillStyle = '#58cc02'
+    ctx.fillStyle = '#2A7F51'
     ctx.beginPath()
     ctx.arc(sx, sy, 3.2, 0, Math.PI * 2)
     ctx.fill()
@@ -148,7 +148,7 @@ export function drawHints(ctx: CanvasRenderingContext2D, px: number, strokes: St
     if (!b) return // umlaut dots: obvious, no number
     num += 1
     const [bx, by] = b
-    ctx.fillStyle = '#58cc02'
+    ctx.fillStyle = '#2A7F51'
     ctx.strokeStyle = '#ffffff'
     ctx.lineWidth = 1.4
     ctx.beginPath()
@@ -189,7 +189,7 @@ export function drawDemo(ctx: CanvasRenderingContext2D, px: number, strokes: Str
     ctx.beginPath()
     ctx.arc(hx, hy, 6, 0, Math.PI * 2)
     ctx.fill()
-    ctx.fillStyle = '#1cb0f6'
+    ctx.fillStyle = '#1F5F99'
     ctx.beginPath()
     ctx.arc(hx, hy, 4.2, 0, Math.PI * 2)
     ctx.fill()

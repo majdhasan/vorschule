@@ -191,7 +191,7 @@ export function Path({ onLesson }: Props) {
                 onClick={() => openNode(node, unit, index)}
                 aria-label={`${label}${done ? t(', geschafft', ', fatto') : unlocked ? '' : t(', gesperrt', ', bloccato')}`}
               >
-                {done && node.kind !== 'chest' && <span className="node-ring" style={{ background: `conic-gradient(#FFC800 ${((prog?.stars ?? 0) / 3) * 360}deg, #E5E5E5 0)` }} />}
+                {done && node.kind !== 'chest' && <span className="node-ring" style={{ background: `conic-gradient(var(--yellow) ${((prog?.stars ?? 0) / 3) * 360}deg, var(--line) 0)` }} />}
                 <span className="node-icon">{icon}</span>
                 {done && node.kind !== 'chest' && <span className={'node-badge' + (legendary ? ' gold' : '')}>{legendary ? '🏅' : `👑${crowns}`}</span>}
                 {done && node.kind === 'chest' && <span className="node-badge">✓</span>}
@@ -222,7 +222,7 @@ export function Path({ onLesson }: Props) {
         const isCurrentUnit = status.currentIndex >= unitStart && status.currentIndex < unitStart + unit.nodes.length
         return (
           <section key={unit.id} className="unit">
-            <div className="unit-head" style={{ background: unitLocked ? '#AFAFAF' : unit.color, boxShadow: `0 4px 0 ${unitLocked ? '#8a8a8a' : unit.dark}` }}>
+            <div className="unit-head" style={{ background: unitLocked ? 'var(--grey-3)' : unit.color, boxShadow: `0 4px 0 ${unitLocked ? '#857D72' : unit.dark}` }}>
               <div className="unit-text">
                 <div className="unit-kicker">
                   {t('Einheit', 'Unità')} {ui + 1} · {unitDoneCount}/{unit.nodes.length}
@@ -309,7 +309,7 @@ function NodeSheet({ sel, status, capped, onClose, onStart }: { sel: Sel | null;
   if (!sel) return null
   const unlocked = status.isUnlocked(sel.index)
   const node = sel.node
-  const color = unlocked ? sel.unit.color : '#8a8a8a'
+  const color = unlocked ? sel.unit.color : '#857D72'
   if (node.kind === 'chest') {
     return (
       <Sheet open onClose={onClose} color={color}>

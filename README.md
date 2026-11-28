@@ -24,7 +24,7 @@ alles in dieser Sprache – Texte, Stimme und Spielinhalte: italienische Anlaute
 nur Buchstaben des italienischen Alphabets beim Nachspuren. Der Fortschritt bleibt beim Wechseln erhalten
 (`src/lib/i18n.ts`, `t(de, it)`).
 
-UI/UX nach Duolingo-Vorbild:
+So funktioniert Berli:
 
 - **Lernpfad** mit 8 Einheiten (`src/data/path.ts`). Jede Einheit: Lektionen → **Prüfung** (alle Spiele der Einheit
   gemischt) → **Schatztruhe** (zweimal antippen). Der Pfad scrollt automatisch zur aktuellen Lektion; die

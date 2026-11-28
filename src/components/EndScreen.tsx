@@ -14,7 +14,7 @@ const STAR_WORD = {
   it: ['Nessuna stella', 'Una stella', 'Due stelle', 'Tre stelle'],
 }
 
-/** Duolingo-style sequence: title → XP counts up → bonus chips → stars → notes → pulsing Weiter. */
+/** Lesson-end sequence: title → XP counts up → bonus chips → stars → notes → pulsing Weiter. */
 export function EndScreen({ result, levelUpText, playerName, onNext }: Props) {
   const [step, setStep] = useState(0)
   const [shownXp, setShownXp] = useState(0)

@@ -7,7 +7,7 @@ type Props = { open: boolean; onClose: () => void; children: ReactNode; color?: 
 /** Bottom sheet on phones, centred dialog on tablets. `color` is darkened until white text is readable. */
 export function Sheet({ open, onClose, children, color, light }: Props) {
   if (!open) return null
-  const bg = light ? '#ffffff' : readableDark(color ?? '#1cb0f6')
+  const bg = light ? '#ffffff' : readableDark(color ?? '#1F5F99')
   return (
     <div className="sheet-overlay" onClick={onClose}>
       <div className={'sheet' + (light ? ' light' : '')} style={{ ['--sheet' as string]: bg } as React.CSSProperties} onClick={(e) => e.stopPropagation()} role="dialog">

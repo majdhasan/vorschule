@@ -17,7 +17,7 @@ export function StreakScreen({ streak, saved, milestone, lessonDays, freezes, do
   useEffect(() => {
     if (!announce) return
     sfx.streak()
-    if (milestone) confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors: ['#ff9600', '#ffc800', '#ff4b4b'], disableForReducedMotion: true })
+    if (milestone) confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors: ['#F2A93B', '#B5442C', '#7B5EA7'], disableForReducedMotion: true })
     const tm = setTimeout(() => {
       const base = streak === 1 ? t('Super! Heute beginnt deine Serie!', 'Bravo! Oggi inizia la tua serie!') : t(`Super! Du hast ${streak} Tage hintereinander gelernt!`, `Bravo! Hai imparato per ${streak} giorni di fila!`)
       speak(saved ? t(`Puh! Der Streak-Schutz hat deine Serie gerettet. ${base}`, `Uff! La protezione ha salvato la tua serie. ${base}`) : base)
