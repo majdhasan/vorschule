@@ -1,5 +1,5 @@
 // The learning journey: units of lessons. Each lesson node is a
-// game at a fixed level; every unit ends with a mixed test ("Prüfung") and a chest.
+// game at a fixed level; every unit (a train line) ends with a mixed quiz and a surprise bag.
 export type LessonNode = { kind: 'lesson'; id: string; game: string; level: number }
 export type ReviewNode = { kind: 'review'; id: string; unit: string; level: number }
 export type ChestNode = { kind: 'chest'; id: string }

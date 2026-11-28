@@ -26,21 +26,21 @@ nur Buchstaben des italienischen Alphabets beim Nachspuren. Der Fortschritt blei
 
 So funktioniert Berli:
 
-- **Lernpfad** mit 8 Einheiten (`src/data/path.ts`). Jede Einheit: Lektionen → **Prüfung** (alle Spiele der Einheit
-  gemischt) → **Schatztruhe** (zweimal antippen). Der Pfad scrollt automatisch zur aktuellen Lektion; die
-  Einheiten-Kopfzeile bleibt oben stehen und hat einen „Weiter“-Knopf.
-- **Kronen**: Wiederholen einer geschafften Lektion spielt sie eine Stufe schwerer. 👑1 → 👑2 → 👑3 = 🏅 Legendär.
-- **Lektion**: Antwort antippen → „Überprüfen“. Falsch → die Antwort wird rot, „Nochmal versuchen“ auf derselben Frage.
-  Nach zwei Fehlversuchen zeigt Berli die Lösung, die Frage kommt am Ende noch einmal. Ein Herz pro Frage, keine Sperre.
-  Combo-Anzeige bei 3/5/8 richtigen in Folge. Text-Antworten werden vorgelesen. Soundeffekte und Vibration.
-- **Ende einer Lektion**: XP zählen hoch, Bonus-Chips, ⭐⭐⭐, dann Serien-Bildschirm 🔥 und Tagesaufgaben.
-- **Tagesaufgaben**: täglich das XP-Tagesziel plus zwei wechselnde Aufgaben. Alle geschafft → Truhe mit 💎 und Sticker.
-- **Serie** zählt nur Tage mit Lektion. 🧊 Streak-Schutz rettet verpasste Tage (1 gratis pro Woche, max. 2).
-- **Edelsteine 💎** für Lektionen, Truhen, Aufgaben, Medaillen. Im **Laden**: Sticker, Streak-Schutz, Kleidung für Berli,
-  Pfad-Themen.
-- **Ich**-Tab: Profil, Sticker in Sets (mit seltenen Stickern und Set-Bonus), Medaillen in drei Stufen.
-- **Üben**-Tab: jedes Spiel in jeder Stufe, „🎧 Nur hören“-Modus, **Fehler üben** mit den Fragen, die noch schwer waren.
-- **Familien-Liga**: bis zu drei Erwachsene/Geschwister sammeln Wochen-XP mit, Montag geht es von vorne los.
+- **Berlis Bahn** mit 8 Linien (`src/data/path.ts`). Jede Linie: Lektionen → **großes Quiz** (alle Spiele der Linie
+  gemischt) → **Wundertüte** (zweimal antippen). Die Strecke scrollt automatisch zur aktuellen Lektion; die
+  Linien-Kopfzeile bleibt oben stehen und hat einen „Weiter“-Knopf.
+- **Stempel**: Wiederholen einer geschafften Lektion spielt sie eine Stufe schwerer. ●○○ → ●●○ → ●●● = ⭐ Profi.
+- **Lektion**: Falsch → die Antwort wird markiert, nochmal versuchen auf derselben Frage. Nach zwei Fehlversuchen
+  zeigt Berli die Lösung, die Frage kommt am Ende noch einmal. Kein Herz-System, keine Sperre.
+  Text-Antworten werden vorgelesen. Soundeffekte und Vibration.
+- **Ende einer Lektion**: gefahrene km, Bonus-Chips, ⭐⭐⭐, dann „Tage mit Berli“ 🐾 und Berlis Heute-Zettel.
+- **Heute-Zettel**: täglich das km-Tagesziel plus zwei wechselnde Aufgaben. Alles geschafft → Wundertüte mit 🌰 und Sticker.
+- **Kastanien 🌰** für Lektionen, Wundertüten, den Heute-Zettel und Medaillen. Im **Kiosk**: Sticker, Kleidung für
+  Berli, Landschaften.
+- **Album**-Tab: Profil, Sticker in Sets (mit seltenen Stickern und Set-Bonus), Medaillen in drei Stufen.
+- **Spielplatz**-Tab: jedes Spiel in jeder Stufe, „🎧 Nur hören“-Modus, **Fehler üben** mit den Fragen, die noch schwer waren.
+- **Familien-Ausflug**: bis zu drei Erwachsene/Geschwister fahren mit, alle km zählen zusammen; Montag beginnt ein neuer Ausflug.
+- **Sicherung** im Elternbereich: Fortschritt als Datei speichern und wieder laden.
 
 | Bereich | Spiel | Trainiert |
 |---|---|---|

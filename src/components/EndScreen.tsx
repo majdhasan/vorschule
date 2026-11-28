@@ -14,7 +14,7 @@ const STAR_WORD = {
   it: ['Nessuna stella', 'Una stella', 'Due stelle', 'Tre stelle'],
 }
 
-/** Lesson-end sequence: title → XP counts up → bonus chips → stars → notes → pulsing Weiter. */
+/** Lesson-end sequence: title → km count up → bonus chips → stars → notes → pulsing Weiter. */
 export function EndScreen({ result, levelUpText, playerName, onNext }: Props) {
   const [step, setStep] = useState(0)
   const [shownXp, setShownXp] = useState(0)
@@ -60,11 +60,11 @@ export function EndScreen({ result, levelUpText, playerName, onNext }: Props) {
   }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const notes: string[] = []
-  if (result.adult) notes.push(t(`⚡ ${xp} XP für ${playerName} in der Familien-Liga`, `⚡ ${xp} XP per ${playerName} nella lega di famiglia`))
-  if (result.unitPassed) notes.push(t('🏆 Einheit bestanden!', '🏆 Unità superata!'))
+  if (result.adult) notes.push(t(`🚋 ${xp} km für ${playerName} beim Familien-Ausflug`, `🚋 ${xp} km per ${playerName} nella gita di famiglia`))
+  if (result.unitPassed) notes.push(t('🏁 Linie geschafft!', '🏁 Linea completata!'))
   else if (result.nodeDone) notes.push(t('🔓 Neue Lektion freigeschaltet!', '🔓 Nuova lezione sbloccata!'))
-  if (result.legendary) notes.push(t('🏅 Legendär! Höchste Stufe geschafft!', '🏅 Leggendario! Livello massimo raggiunto!'))
-  else if (result.crownUp) notes.push(t(`👑 Krone ${result.crowns} geschafft!`, `👑 Corona ${result.crowns} conquistata!`))
+  if (result.legendary) notes.push(t('⭐ Profi! Alle drei Stempel!', '⭐ Campione! Tutti e tre i timbri!'))
+  else if (result.crownUp) notes.push(t(`🎫 Stempel ${result.crowns} geschafft!`, `🎫 Timbro ${result.crowns} conquistato!`))
   if (result.levelUp && levelUpText) notes.push(levelUpText)
   if (result.goalReached) notes.push(t('🎯 Tagesziel erreicht!', '🎯 Obiettivo del giorno raggiunto!'))
 
@@ -76,8 +76,8 @@ export function EndScreen({ result, levelUpText, playerName, onNext }: Props) {
       </div>
 
       <div className={'xp-card' + (step >= 1 ? ' in' : '')}>
-        <div className="xp-card-label">XP</div>
-        <div className="xp-card-value">⚡ {shownXp}</div>
+        <div className="xp-card-label">km</div>
+        <div className="xp-card-value">🚋 {shownXp}</div>
       </div>
 
       <div className="xp-lines">
@@ -89,7 +89,7 @@ export function EndScreen({ result, levelUpText, playerName, onNext }: Props) {
           ))}
         {step >= 2 && result.gems > 0 && (
           <span className="xp-chip gem" style={{ animationDelay: `${result.lines.length * 0.22}s` }}>
-            💎 <b>+{result.gems}</b>
+            🌰 <b>+{result.gems}</b>
           </span>
         )}
       </div>
@@ -102,7 +102,7 @@ export function EndScreen({ result, levelUpText, playerName, onNext }: Props) {
         ))}
       </div>
 
-      {step >= 4 && perfect && !result.adult && <div className="end-hearts">❤️❤️❤️ {t('Alle Herzen behalten!', 'Nessun cuore perso!')}</div>}
+      {step >= 4 && perfect && !result.adult && <div className="end-hearts">✨ {t('Alles beim ersten Mal richtig!', 'Tutto giusto al primo colpo!')}</div>}
       {step >= 4 && notes.map((n) => <div key={n} className="end-note">{n}</div>)}
 
       <footer className="lesson-foot">

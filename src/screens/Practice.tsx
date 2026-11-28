@@ -33,8 +33,8 @@ export function Practice({ onLesson }: Props) {
   return (
     <div className="practice">
       <header className="page-head">
-        <h1>💪 {t('Üben', 'Esercizi')}</h1>
-        <p className="muted">{t('Such dir eine Übung aus – jede Runde gibt XP.', 'Scegli un esercizio – ogni partita dà XP.')}</p>
+        <h1>🎠 {t('Spielplatz', 'Giochi')}</h1>
+        <p className="muted">{t('Such dir ein Spiel aus – jede Runde bringt Berli ein Stück weiter.', 'Scegli un gioco – ogni partita porta Berli un po’ più lontano.')}</p>
       </header>
 
       {capped && (
@@ -54,7 +54,7 @@ export function Practice({ onLesson }: Props) {
           <b>{t('Fehler üben', 'Ripassa gli errori')}</b>
           <span className="muted">
             {mistakes
-              ? t(`${Math.min(8, mistakes)} Fragen, die noch schwer waren · +10 XP`, `${Math.min(8, mistakes)} domande ancora difficili · +10 XP`)
+              ? t(`${Math.min(8, mistakes)} Fragen, die noch schwer waren`, `${Math.min(8, mistakes)} domande ancora difficili`)
               : t('Super – gerade keine Fehler zum Üben!', 'Bravo – nessun errore da ripassare!')}
           </span>
         </span>
@@ -103,7 +103,7 @@ export function Practice({ onLesson }: Props) {
               <button className="btn locked block" disabled>💤 {t("Morgen geht's weiter", 'Si continua domani')}</button>
             ) : (
               <button className="btn white block big" onClick={() => { setSel(null); onLesson({ kind: 'practice', gameId: sel.id, level, listen }) }}>
-                ▶ {t('Üben', 'Allenati')} · +8 XP
+                ▶ {t('Spielen', 'Gioca')}
               </button>
             )}
           </div>

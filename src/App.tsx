@@ -17,10 +17,10 @@ type Tab = 'path' | 'practice' | 'me' | 'shop' | 'parents'
 
 // label/say are [German, Italian]
 const TABS: { id: Tab; emoji: string; label: [string, string]; say: [string, string] }[] = [
-  { id: 'path', emoji: '🏠', label: ['Lernen', 'Impara'], say: ['Lernen', 'Impara'] },
-  { id: 'practice', emoji: '💪', label: ['Üben', 'Esercizi'], say: ['Üben', 'Esercizi'] },
-  { id: 'me', emoji: '🏆', label: ['Ich', 'Io'], say: ['Meine Sticker und Medaillen', 'I miei adesivi e le mie medaglie'] },
-  { id: 'shop', emoji: '🛍️', label: ['Laden', 'Negozio'], say: ['Laden', 'Negozio'] },
+  { id: 'path', emoji: '🚋', label: ['Bahn', 'Treno'], say: ['Berlis Bahn', 'Il treno di Berli'] },
+  { id: 'practice', emoji: '🎠', label: ['Spielplatz', 'Giochi'], say: ['Spielplatz', 'Giochi'] },
+  { id: 'me', emoji: '📒', label: ['Album', 'Album'], say: ['Mein Album mit Stickern und Medaillen', 'Il mio album con adesivi e medaglie'] },
+  { id: 'shop', emoji: '🏪', label: ['Kiosk', 'Chiosco'], say: ['Berlis Kiosk', 'Il chiosco di Berli'] },
   { id: 'parents', emoji: '👨‍👩‍👦', label: ['Eltern', 'Genitori'], say: ['Für Mama und Papa', 'Per mamma e papà'] },
 ]
 

@@ -97,10 +97,8 @@ export function GameScreen({ launch, onHome }: { launch: Launch; onHome: () => v
     return (
       <StreakScreen
         streak={result.streak}
-        saved={result.streakSaved}
         milestone={result.milestone}
         lessonDays={s.lessonDays}
-        freezes={s.freezes}
         doneToday={streakInfo(s).doneToday}
         onNext={() => afterStreak(result)}
       />

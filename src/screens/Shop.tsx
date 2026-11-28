@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import confetti from 'canvas-confetti'
-import { FREEZE_PRICE, MAX_FREEZES, OUTFITS, STICKER_PACK_PRICE, STICKERS, THEMES, stickerById } from '../data/misc'
+import { OUTFITS, STICKER_PACK_PRICE, STICKERS, THEMES, stickerById } from '../data/misc'
 import { useStore } from '../lib/store'
 import { speak } from '../lib/speech'
 import { t } from '../lib/i18n'
 import { sfx } from '../lib/sfx'
 import { Mascot } from '../components/Mascot'
 
-/** Gems shop: sticker packs, streak protection, Berli outfits, path themes. */
+/** Berli's kiosk (chestnuts): sticker packs, Berli outfits, scenery. */
 export function Shop() {
   const s = useStore()
   const [last, setLast] = useState<string | null>(null)
@@ -15,7 +15,7 @@ export function Shop() {
   const allStickers = s.stickers.length >= STICKERS.length
 
   const buy = (kind: 'pack' | 'freeze' | 'outfit' | 'theme', id: string | undefined, price: number, name: string) => {
-    if (s.gems < price) return void speak(t(`Dafür brauchst du ${price} Edelsteine. Du hast ${s.gems}.`, `Ti servono ${price} gemme. Ne hai ${s.gems}.`))
+    if (s.gems < price) return void speak(t(`Dafür brauchst du ${price} Kastanien. Du hast ${s.gems}.`, `Ti servono ${price} castagne. Ne hai ${s.gems}.`))
     const r = s.buy(kind, id)
     if (!r.ok) return void speak(t('Das geht gerade nicht.', 'Adesso non si può.'))
     sfx.chest()
@@ -30,9 +30,9 @@ export function Shop() {
   return (
     <div className="practice">
       <header className="page-head">
-        <h1>🛍️ {t('Laden', 'Negozio')}</h1>
-        <div className="gem-balance">💎 {s.gems}</div>
-        <p className="muted">{t('Edelsteine bekommst du für Lektionen, Truhen, Aufgaben und Medaillen.', 'Le gemme si guadagnano con lezioni, forzieri, missioni e medaglie.')}</p>
+        <h1>🏪 {t('Kiosk', 'Chiosco')}</h1>
+        <div className="gem-balance">🌰 {s.gems}</div>
+        <p className="muted">{t('Kastanien bekommst du für Lektionen, Wundertüten, den Heute-Zettel und Medaillen.', 'Le castagne si guadagnano con lezioni, sacchetti a sorpresa, il foglietto di oggi e medaglie.')}</p>
       </header>
 
       <section className="shop-sec">
@@ -44,7 +44,7 @@ export function Shop() {
             <span className="muted">{t('Ein neuer Sticker für dein Album', 'Un nuovo adesivo per il tuo album')}</span>
           </span>
           <button className="btn blue small" disabled={allStickers} onClick={() => buy('pack', undefined, STICKER_PACK_PRICE, t('Sticker', 'Adesivo'))}>
-            💎 {STICKER_PACK_PRICE}
+            🌰 {STICKER_PACK_PRICE}
           </button>
         </div>
         {last && (
@@ -52,20 +52,6 @@ export function Shop() {
             {stickerById(last)!.emoji} {t('Neu:', 'Nuovo:')} {t(stickerById(last)!.de, stickerById(last)!.it)}
           </div>
         )}
-      </section>
-
-      <section className="shop-sec">
-        <h2>{t('Streak-Schutz', 'Protezione serie')}</h2>
-        <div className="shop-item">
-          <span className="shop-emoji">🧊</span>
-          <span className="shop-main">
-            <b>{t('Streak-Schutz', 'Protezione serie')} ({s.freezes}/{MAX_FREEZES})</b>
-            <span className="muted">{t('Rettet deine Serie, wenn du einen Tag nicht lernst. Jeden Montag gibt es einen gratis.', 'Salva la tua serie se salti un giorno. Ogni lunedì ne ricevi una gratis.')}</span>
-          </span>
-          <button className="btn blue small" disabled={s.freezes >= MAX_FREEZES} onClick={() => buy('freeze', undefined, FREEZE_PRICE, t('Streak-Schutz', 'Protezione serie'))}>
-            💎 {FREEZE_PRICE}
-          </button>
-        </div>
       </section>
 
       <section className="shop-sec">
@@ -87,7 +73,7 @@ export function Shop() {
               >
                 <span className="shop-tile-emoji">{o.emoji || '🐻'}</span>
                 <span className="shop-tile-name">{t(o.de, o.it)}</span>
-                <span className="shop-tile-price">{owned ? (on ? t('✓ an', '✓ indossato') : t('anziehen', 'indossa')) : `💎 ${o.price}`}</span>
+                <span className="shop-tile-price">{owned ? (on ? t('✓ an', '✓ indossato') : t('anziehen', 'indossa')) : `🌰 ${o.price}`}</span>
               </button>
             )
           })}
@@ -95,7 +81,7 @@ export function Shop() {
       </section>
 
       <section className="shop-sec">
-        <h2>{t('Pfad-Themen', 'Temi del percorso')}</h2>
+        <h2>{t('Landschaften', 'Paesaggi')}</h2>
         <div className="shop-grid">
           {THEMES.map((th) => {
             const owned = s.themesOwned.includes(th.id)
@@ -105,7 +91,7 @@ export function Shop() {
               <button key={th.id || 'std'} className={'shop-tile' + (on ? ' on' : '')} onClick={() => (owned ? (s.setTheme(th.id), speak(name)) : buy('theme', th.id, th.price, name))}>
                 <span className="shop-tile-emoji">{th.emoji}</span>
                 <span className="shop-tile-name">{name}</span>
-                <span className="shop-tile-price">{owned ? (on ? t('✓ an', '✓ attivo') : t('wählen', 'scegli')) : `💎 ${th.price}`}</span>
+                <span className="shop-tile-price">{owned ? (on ? t('✓ an', '✓ attivo') : t('wählen', 'scegli')) : `🌰 ${th.price}`}</span>
               </button>
             )
           })}

@@ -269,7 +269,6 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
   return (
     <LessonShell
       progress={finished.length / rounds.length}
-      hearts={hearts}
       onClose={onClose}
       footer={footer}
       footerTone={checked === 'reveal' ? 'wrong' : (checked ?? 'neutral')}
@@ -278,7 +277,7 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
       <div className="q" key={pos}>
         {toast && (
           <div className="combo-toast" aria-live="polite">
-            🔥 {toast} {t('in Folge!', 'di fila!')}
+            🐾 {toast} {t('richtig hintereinander!', 'giuste di fila!')}
           </div>
         )}
         <div className="q-head">

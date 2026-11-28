@@ -6,11 +6,11 @@ import { addDays, todayKey, weekKey } from '../lib/util'
 import { useTapGuard } from '../hooks/useTapGuard'
 import { t, tr } from '../lib/i18n'
 
-type Props = { streak: number; saved?: boolean; milestone?: number; lessonDays: string[]; freezes: number; doneToday: boolean; onNext: () => void; announce?: boolean }
+type Props = { streak: number; milestone?: number; lessonDays: string[]; doneToday: boolean; onNext: () => void; announce?: boolean }
 
 const DAYS = { de: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], it: ['Lu', 'Ma', 'Me', 'Gi', 'Ve', 'Sa', 'Do'] }
 
-export function StreakScreen({ streak, saved, milestone, lessonDays, freezes, doneToday, onNext, announce = true }: Props) {
+export function StreakScreen({ streak, milestone, lessonDays, doneToday, onNext, announce = true }: Props) {
   const guard = useTapGuard('mount', 600)
   const monday = weekKey()
   const today = todayKey()
@@ -19,33 +19,31 @@ export function StreakScreen({ streak, saved, milestone, lessonDays, freezes, do
     sfx.streak()
     if (milestone) confetti({ particleCount: 200, spread: 120, origin: { y: 0.4 }, colors: ['#F2A93B', '#B5442C', '#7B5EA7'], disableForReducedMotion: true })
     const tm = setTimeout(() => {
-      const base = streak === 1 ? t('Super! Heute beginnt deine Serie!', 'Bravo! Oggi inizia la tua serie!') : t(`Super! Du hast ${streak} Tage hintereinander gelernt!`, `Bravo! Hai imparato per ${streak} giorni di fila!`)
-      speak(saved ? t(`Puh! Der Streak-Schutz hat deine Serie gerettet. ${base}`, `Uff! La protezione ha salvato la tua serie. ${base}`) : base)
+      speak(streak === 1 ? t('Schön, dass du heute mit Berli unterwegs bist!', 'Che bello che oggi viaggi con Berli!') : t(`Super! Schon ${streak} Tage mit Berli unterwegs!`, `Bravo! Già ${streak} giorni in viaggio con Berli!`))
     }, 500)
     return () => clearTimeout(tm)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="end streak-screen">
-      <div className={'flame' + (doneToday ? '' : ' cold')}>🔥</div>
+      <div className={'flame' + (doneToday ? '' : ' cold')}>🐾</div>
       <div className="streak-num">{streak}</div>
-      <h1 className="streak-title">{streak === 1 ? t('Tag in Folge', 'giorno di fila') : t('Tage in Folge', 'giorni di fila')}</h1>
-      {saved && <div className="end-note ice">🧊 {t('Streak-Schutz hat deine Serie gerettet!', 'La protezione ha salvato la tua serie!')}</div>}
-      {milestone ? <div className="end-note">🎉 {t(`Meilenstein: ${milestone} Tage! +10 💎 und ein Sticker`, `Traguardo: ${milestone} giorni! +10 💎 e un adesivo`)}</div> : null}
+      <h1 className="streak-title">{streak === 1 ? t('Tag mit Berli', 'giorno con Berli') : t('Tage mit Berli', 'giorni con Berli')}</h1>
+      {milestone ? <div className="end-note">🎉 {t(`Meilenstein: ${milestone} Tage! +10 🌰 und ein Sticker`, `Traguardo: ${milestone} giorni! +10 🌰 e un adesivo`)}</div> : null}
       <div className="week-dots">
         {tr(DAYS).map((d, i) => {
           const key = addDays(monday, i)
           const on = lessonDays.includes(key)
           return (
             <div key={d} className={'wd' + (on ? ' on' : '') + (key === today ? ' today' : '')}>
-              <span className="wd-dot">{on ? '🔥' : ''}</span>
+              <span className="wd-dot">{on ? '🐾' : ''}</span>
               <span className="wd-label">{d}</span>
             </div>
           )
         })}
       </div>
       <p className="muted streak-hint">
-        🧊 {t(`Streak-Schutz: ${freezes} · Lerne jeden Tag, damit das Feuer brennt!`, `Protezione serie: ${freezes} · Impara ogni giorno per tenere acceso il fuoco!`)}
+        {t('Berli freut sich über jeden Tag mit dir!', 'Berli è felice di ogni giorno con te!')}
       </p>
       <footer className="lesson-foot">
         <button className="btn orange block pulse" onClick={guard(onNext)}>

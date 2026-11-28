@@ -6,12 +6,12 @@ import { t } from '../lib/i18n'
 import { sfx } from '../lib/sfx'
 import type { Reward } from '../lib/store'
 
-/** Two-tap chest: tap to shake, tap again to pop it open and reveal the reward. */
+/** Two-tap surprise bag: tap to shake, tap again to pop it open and reveal the reward. */
 export function ChestReveal({ open, title, emoji = '🎁', onDone }: { open: () => Reward; title: string; emoji?: string; onDone: () => void }) {
   const [taps, setTaps] = useState(0)
   const [reward, setReward] = useState<Reward | null>(null)
   useEffect(() => {
-    speak(t('Tippe auf die Truhe!', 'Tocca il forziere!'))
+    speak(t('Tippe auf die Wundertüte!', 'Tocca il sacchetto a sorpresa!'))
   }, [])
   const tap = () => {
     if (reward) return
@@ -27,8 +27,8 @@ export function ChestReveal({ open, title, emoji = '🎁', onDone }: { open: () 
     const st = r.stickers.map((id) => stickerById(id)).filter((x) => !!x).map((x) => t(x.de, x.it))
     speak(
       t(
-        `Wow! ${r.gems ? `${r.gems} Edelsteine` : ''}${st.length ? ` und der Sticker ${st.join(' und ')}` : ''}!`,
-        `Wow! ${r.gems ? `${r.gems} gemme` : ''}${st.length ? ` e l'adesivo ${st.join(' e ')}` : ''}!`,
+        `Wow! ${r.gems ? `${r.gems} Kastanien` : ''}${st.length ? ` und der Sticker ${st.join(' und ')}` : ''}!`,
+        `Wow! ${r.gems ? `${r.gems} castagne` : ''}${st.length ? ` e l'adesivo ${st.join(' e ')}` : ''}!`,
       ),
     )
   }
@@ -36,13 +36,13 @@ export function ChestReveal({ open, title, emoji = '🎁', onDone }: { open: () 
     <div className="reveal-overlay">
       <h2 className="reveal-title">{title}</h2>
       {!reward ? (
-        <button className={'reveal-chest' + (taps ? ' shake' : ' wobble')} onClick={tap} aria-label={t('Truhe öffnen', 'Apri il forziere')}>
+        <button className={'reveal-chest' + (taps ? ' shake' : ' wobble')} onClick={tap} aria-label={t('Wundertüte öffnen', 'Apri il sacchetto a sorpresa')}>
           {emoji}
         </button>
       ) : (
         <RewardList reward={reward} />
       )}
-      <p className="reveal-hint">{reward ? '' : taps ? t('Nochmal tippen!', 'Tocca ancora!') : t('Tippe auf die Truhe!', 'Tocca il forziere!')}</p>
+      <p className="reveal-hint">{reward ? '' : taps ? t('Nochmal tippen!', 'Tocca ancora!') : t('Tippe auf die Wundertüte!', 'Tocca il sacchetto a sorpresa!')}</p>
       {reward && (
         <button className="btn green block reveal-btn" onClick={onDone}>
           {t('Weiter', 'Avanti')} ➜
@@ -68,14 +68,14 @@ export function RewardList({ reward }: { reward: Reward }) {
         )
       })}
       <div className="reward-row">
-        {reward.xp > 0 && <span className="xp-chip">⚡ +{reward.xp} XP</span>}
-        {reward.gems > 0 && <span className="xp-chip gem">💎 +{reward.gems}</span>}
+        {reward.xp > 0 && <span className="xp-chip">🚋 +{reward.xp} km</span>}
+        {reward.gems > 0 && <span className="xp-chip gem">🌰 +{reward.gems}</span>}
       </div>
       {reward.setsCompleted.map((id) => {
         const set = STICKER_SETS.find((x) => x.id === id)!
         return (
           <div key={id} className="end-note">
-            {set.emoji} {t(`Set „${set.de}“ komplett!`, `Serie «${set.it}» completa!`)} +20 💎
+            {set.emoji} {t(`Set „${set.de}“ komplett!`, `Serie «${set.it}» completa!`)} +20 🌰
           </div>
         )
       })}

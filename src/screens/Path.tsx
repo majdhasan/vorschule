@@ -74,12 +74,12 @@ export function Path({ onLesson }: Props) {
       return
     }
     if (node.kind === 'chest') {
-      if (status.isDone(node.id)) return void speak(t('Diese Truhe hast du schon geöffnet.', 'Hai già aperto questo forziere.'))
-      if (s.activeMember) return void speak(t('Die Truhe darf nur das Kind öffnen.', 'Solo il bambino può aprire il forziere.'))
+      if (status.isDone(node.id)) return void speak(t('Diese Wundertüte hast du schon geöffnet.', 'Hai già aperto questo sacchetto a sorpresa.'))
+      if (s.activeMember) return void speak(t('Die Wundertüte darf nur das Kind öffnen.', 'Solo il bambino può aprire il sacchetto a sorpresa.'))
       setChest(node.id)
       return
     }
-    if (node.kind === 'review') speak(t('Die Prüfung! Alle Spiele dieser Einheit gemischt.', 'La verifica! Tutti i giochi di questa unità mescolati.'))
+    if (node.kind === 'review') speak(t('Das große Quiz! Alle Spiele dieser Linie gemischt.', 'Il grande quiz! Tutti i giochi di questa linea mescolati.'))
     else {
       const g = gameById(node.game)
       speak(t(g.title, g.titleIt))
@@ -93,26 +93,26 @@ export function Path({ onLesson }: Props) {
     if (entry) setTimeout(() => openNode(entry.n, entry.u, entry.i), 400)
   }
 
-  // league board
-  const board = [{ id: '', name: s.childName, avatar: s.childAvatar, xp: s.childWeekXp }, ...s.members.map((m) => ({ id: m.id, name: m.name, avatar: m.avatar, xp: m.weekXp }))].sort((a, b) => b.xp - a.xp)
-  const myRank = board.findIndex((b) => b.id === '') + 1
+  // family trip: everyone's km this week add up (no ranking)
+  const board = [{ id: '', name: s.childName, avatar: s.childAvatar, xp: s.childWeekXp }, ...s.members.map((m) => ({ id: m.id, name: m.name, avatar: m.avatar, xp: m.weekXp }))]
+  const tripKm = board.reduce((a, b) => a + b.xp, 0)
   const goalPct = Math.min(1, s.daily.xp / s.dailyGoal)
 
   return (
     <div className={'path theme-' + (theme.id || 'standard')}>
       <header className="topbar-stats">
         <div className="topbar-inner">
-          <button className={'tstat' + (sk.doneToday ? '' : ' cold')} onClick={() => setSheet('streak')} aria-label={t(`Serie ${sk.streak} Tage`, `Serie di ${sk.streak} giorni`)}>
-            🔥 {sk.streak}
+          <button className={'tstat' + (sk.doneToday ? '' : ' cold')} onClick={() => setSheet('streak')} aria-label={t(`${sk.streak} Tage mit Berli`, `${sk.streak} giorni con Berli`)}>
+            🐾 {sk.streak}
           </button>
-          <button className="tstat" onClick={() => speak(t(`Du hast ${s.gems} Edelsteine. Im Laden kannst du damit Sachen kaufen.`, `Hai ${s.gems} gemme. Nel negozio puoi comprarci delle cose.`))} aria-label={t(`${s.gems} Edelsteine`, `${s.gems} gemme`)}>
-            💎 {s.gems}
+          <button className="tstat" onClick={() => speak(t(`Du hast ${s.gems} Kastanien. Im Kiosk kannst du damit Sachen kaufen.`, `Hai ${s.gems} castagne. Al chiosco puoi comprarci delle cose.`))} aria-label={t(`${s.gems} Kastanien`, `${s.gems} castagne`)}>
+            🌰 {s.gems}
           </button>
-          <button className="tstat goal" onClick={() => speak(goalPct >= 1 ? t('Tagesziel geschafft!', 'Obiettivo del giorno raggiunto!') : t(`Noch ${s.dailyGoal - s.daily.xp} XP bis zum Tagesziel.`, `Ancora ${s.dailyGoal - s.daily.xp} XP all’obiettivo del giorno.`))} aria-label={t('Tagesziel', 'Obiettivo del giorno')}>
+          <button className="tstat goal" onClick={() => speak(goalPct >= 1 ? t('Tagesziel geschafft!', 'Traguardo di oggi raggiunto!') : t(`Noch ${s.dailyGoal - s.daily.xp} Kilometer bis zum Tagesziel.`, `Ancora ${s.dailyGoal - s.daily.xp} chilometri al traguardo di oggi.`))} aria-label={t('Tagesziel', 'Traguardo di oggi')}>
             <span className="goal-ring" style={{ ['--p' as string]: `${goalPct * 360}deg` } as React.CSSProperties}>
-              <span>⚡</span>
+              <span>🚋</span>
             </span>
-            {s.xp}
+            {s.xp} km
           </button>
         </div>
       </header>
@@ -139,19 +139,19 @@ export function Path({ onLesson }: Props) {
       )}
 
       <div className="chips-row">
-        <button className={'chip-card' + (claimable ? ' glow' : '')} onClick={() => { setSheet('quests'); speak(claimable ? t('Hol dir deine Belohnung!', 'Prendi il tuo premio!') : t('Deine Tagesaufgaben', 'Le tue missioni di oggi')) }}>
-          <span className="chip-emoji">{claimable ? '🎁' : '🎯'}</span>
+        <button className={'chip-card' + (claimable ? ' glow' : '')} onClick={() => { setSheet('quests'); speak(claimable ? t('Hol dir deine Belohnung!', 'Prendi il tuo premio!') : t('Berlis Heute-Zettel', 'Il foglietto di Berli')) }}>
+          <span className="chip-emoji">{claimable ? '🎁' : '📝'}</span>
           <span className="chip-main">
-            <span className="chip-title">{t('Aufgaben', 'Missioni')}</span>
+            <span className="chip-title">{t('Heute', 'Oggi')}</span>
             <span className="mini-bar"><span style={{ width: `${(questsDone / quests.length) * 100}%` }} /></span>
           </span>
           <span className="chip-num">{questsDone}/{quests.length}</span>
         </button>
-        <button className="chip-card" onClick={() => { setSheet('league'); speak(s.members.length ? t(`Familien-Liga: Du bist auf Platz ${myRank}.`, `Lega di famiglia: sei al posto numero ${myRank}.`) : t('Familien-Liga', 'Lega di famiglia')) }}>
-          <span className="chip-emoji">🏅</span>
+        <button className="chip-card" onClick={() => { setSheet('league'); speak(t(`Familien-Ausflug: Zusammen seid ihr diese Woche ${tripKm} Kilometer gefahren.`, `Gita di famiglia: insieme questa settimana avete fatto ${tripKm} chilometri.`)) }}>
+          <span className="chip-emoji">🧺</span>
           <span className="chip-main">
-            <span className="chip-title">{t('Liga', 'Lega')}</span>
-            <span className="chip-sub">{s.members.length ? t(`Platz ${myRank}`, `${myRank}° posto`) : t('Familie', 'Famiglia')}</span>
+            <span className="chip-title">{t('Familie', 'Famiglia')}</span>
+            <span className="chip-sub">{tripKm} km</span>
           </span>
         </button>
       </div>
@@ -168,8 +168,8 @@ export function Path({ onLesson }: Props) {
           const crowns = prog?.crowns ?? 0
           const legendary = crowns >= 3
           const g = node.kind === 'lesson' ? gameById(node.game) : null
-          const label = node.kind === 'chest' ? t('Truhe', 'Forziere') : node.kind === 'review' ? t('Prüfung', 'Verifica') : t(g!.title, g!.titleIt)
-          const icon = node.kind === 'chest' ? '🎁' : node.kind === 'review' ? '🏆' : gameById(node.game).emoji
+          const label = node.kind === 'chest' ? t('Wundertüte', 'Sorpresa') : node.kind === 'review' ? t('Großes Quiz', 'Grande quiz') : t(g!.title, g!.titleIt)
+          const icon = node.kind === 'chest' ? '🎁' : node.kind === 'review' ? '🌟' : gameById(node.game).emoji
           const deco = theme.deco.length && Math.abs(offset) >= 46 ? theme.deco[(index * 3) % theme.deco.length] : null
           const els = [
             <div
@@ -180,7 +180,7 @@ export function Path({ onLesson }: Props) {
             >
               {current && (
                 <div className="start-bubble" style={{ color: readableDark(unit.color, 4.5) }}>
-                  {capped ? '💤' : node.kind === 'chest' ? t('ÖFFNEN', 'APRI') : t('START', 'VIA')}
+                  {capped ? '💤' : node.kind === 'chest' ? t('Öffnen', 'Apri') : t('Los!', 'Via!')}
                 </div>
               )}
               <button
@@ -193,7 +193,7 @@ export function Path({ onLesson }: Props) {
               >
                 {done && node.kind !== 'chest' && <span className="node-ring" style={{ background: `conic-gradient(var(--yellow) ${((prog?.stars ?? 0) / 3) * 360}deg, var(--line) 0)` }} />}
                 <span className="node-icon">{icon}</span>
-                {done && node.kind !== 'chest' && <span className={'node-badge' + (legendary ? ' gold' : '')}>{legendary ? '🏅' : `👑${crowns}`}</span>}
+                {done && node.kind !== 'chest' && <span className={'node-badge' + (legendary ? ' gold' : '')} aria-hidden>{'●'.repeat(crowns) + '○'.repeat(Math.max(0, 3 - crowns))}</span>}
                 {done && node.kind === 'chest' && <span className="node-badge">✓</span>}
               </button>
               {current && (
@@ -225,7 +225,7 @@ export function Path({ onLesson }: Props) {
             <div className="unit-head" style={{ background: unitLocked ? 'var(--grey-3)' : unit.color, boxShadow: `0 4px 0 ${unitLocked ? '#857D72' : unit.dark}` }}>
               <div className="unit-text">
                 <div className="unit-kicker">
-                  {t('Einheit', 'Unità')} {ui + 1} · {unitDoneCount}/{unit.nodes.length}
+                  {t('Linie', 'Linea')} {ui + 1} · {unitDoneCount}/{unit.nodes.length}
                   {unitDoneCount === unit.nodes.length ? ' ✓' : ''}
                 </div>
                 <div className="unit-title">{t(unit.title, unit.titleIt)}</div>
@@ -257,47 +257,45 @@ export function Path({ onLesson }: Props) {
       <NodeSheet sel={sel} status={status} capped={capped} onClose={() => setSel(null)} onStart={(l) => { setSel(null); start(l) }} />
 
       <Sheet open={sheet === 'quests'} onClose={() => setSheet(null)} light>
-        <h2 className="sheet-h">🎯 {t('Tagesaufgaben', 'Missioni di oggi')}</h2>
+        <h2 className="sheet-h">📝 {t('Berlis Heute-Zettel', 'Il foglietto di Berli')}</h2>
         <QuestList />
         {claimable ? (
           <button className="btn yellow block pulse" onClick={() => setSheet('claim')}>
             🎁 {t('Belohnung holen', 'Prendi il premio')}
           </button>
         ) : (
-          <p className="muted small-print">{t('Alle drei geschafft? Dann gibt es eine Truhe mit 💎 und einem Sticker!', 'Completate tutte e tre? Allora c’è un forziere con 💎 e un adesivo!')}</p>
+          <p className="muted small-print">{t('Alle drei geschafft? Dann gibt es eine Wundertüte mit 🌰 und einem Sticker!', 'Fatte tutte e tre? Allora c’è un sacchetto a sorpresa con 🌰 e un adesivo!')}</p>
         )}
       </Sheet>
 
       <Sheet open={sheet === 'league'} onClose={() => setSheet(null)} light>
-        <h2 className="sheet-h">🏅 {t('Familien-Liga', 'Lega di famiglia')}</h2>
-        <p className="muted small-print">{t('Wer sammelt diese Woche die meisten XP? Jeden Montag geht es von vorne los.', 'Chi raccoglie più XP questa settimana? Ogni lunedì si ricomincia.')}</p>
-        <ol className="league">
-          {board.map((b, i) => (
+        <h2 className="sheet-h">🧺 {t('Familien-Ausflug', 'Gita di famiglia')}</h2>
+        <p className="muted small-print">{t(`Zusammen seid ihr diese Woche ${tripKm} km gefahren. Jeden Montag beginnt ein neuer Ausflug.`, `Insieme questa settimana avete fatto ${tripKm} km. Ogni lunedì inizia una nuova gita.`)}</p>
+        <ul className="league">
+          {board.map((b) => (
             <li key={b.id || 'child'} className={b.id === '' ? 'me' : ''}>
-              <span className="league-rank">{['🥇', '🥈', '🥉'][i] ?? i + 1}</span>
               <span className="league-avatar">{b.avatar}</span>
               <span className="league-name">{b.name || t('Ich', 'Io')}</span>
-              <span className="league-xp">{b.xp} XP</span>
+              <span className="league-xp">{b.xp} km</span>
             </li>
           ))}
-        </ol>
-        {s.lastWeek && <p className="muted small-print">{t('Letzte Woche:', 'Settimana scorsa:')} 🥇 {s.lastWeek.avatar} {s.lastWeek.name} {t('mit', 'con')} {s.lastWeek.xp} XP</p>}
+        </ul>
         {!s.members.length && <p className="muted small-print">{t('Mama, Papa & Co. können im Elternbereich mitspielen.', 'Mamma, papà & co. possono giocare dall’area genitori.')}</p>}
       </Sheet>
 
       {sheet === 'streak' && (
         <div className="overlay-screen">
-          <StreakScreen streak={sk.streak} lessonDays={s.lessonDays} freezes={s.freezes} doneToday={sk.doneToday} announce={false} onNext={() => setSheet(null)} />
+          <StreakScreen streak={sk.streak} lessonDays={s.lessonDays} doneToday={sk.doneToday} announce={false} onNext={() => setSheet(null)} />
         </div>
       )}
       {sheet === 'claim' && (
         <div className="overlay-screen">
-          <ChestReveal title={t('Tagesaufgaben geschafft!', 'Missioni completate!')} open={() => s.claimQuests() ?? EMPTY} onDone={() => setSheet(null)} />
+          <ChestReveal title={t('Heute-Zettel geschafft!', 'Foglietto completato!')} open={() => s.claimQuests() ?? EMPTY} onDone={() => setSheet(null)} />
         </div>
       )}
       {chest && (
         <div className="overlay-screen">
-          <ChestReveal title={t('Eine Schatztruhe!', 'Un forziere del tesoro!')} open={() => s.openChest(chest)} onDone={() => setChest(null)} />
+          <ChestReveal title={t('Eine Wundertüte!', 'Un sacchetto a sorpresa!')} open={() => s.openChest(chest)} onDone={() => setChest(null)} />
         </div>
       )}
     </div>
@@ -314,8 +312,8 @@ function NodeSheet({ sel, status, capped, onClose, onStart }: { sel: Sel | null;
     return (
       <Sheet open onClose={onClose} color={color}>
         <div className="node-sheet">
-          <div className="node-sheet-title">🎁 {t('Schatztruhe', 'Forziere del tesoro')}</div>
-          <div className="node-sheet-sub">{t('Schaffe alle Lektionen und die Prüfung dieser Einheit, dann darfst du sie öffnen!', 'Completa tutte le lezioni e la verifica di questa unità, poi potrai aprirlo!')}</div>
+          <div className="node-sheet-title">🎁 {t('Wundertüte', 'Sacchetto a sorpresa')}</div>
+          <div className="node-sheet-sub">{t('Schaffe alle Lektionen und das große Quiz dieser Linie, dann darfst du sie öffnen!', 'Completa tutte le lezioni e il grande quiz di questa linea, poi potrai aprirlo!')}</div>
           <button className="btn locked block" disabled>🔒 {t('Noch gesperrt', 'Ancora bloccato')}</button>
         </div>
       </Sheet>
@@ -325,27 +323,27 @@ function NodeSheet({ sel, status, capped, onClose, onStart }: { sel: Sel | null;
   const level = nodePlayLevel(node, prog)
   const crowns = prog?.crowns ?? 0
   const g = node.kind === 'lesson' ? gameById(node.game) : null
-  const title = g ? `${g.emoji} ${t(g.title, g.titleIt)}` : `🏆 ${t('Prüfung', 'Verifica')}`
+  const title = g ? `${g.emoji} ${t(g.title, g.titleIt)}` : `🌟 ${t('Großes Quiz', 'Il grande quiz')}`
   const action = !prog?.done
-    ? `${node.kind === 'review' ? t('Prüfung starten', 'Inizia la verifica') : t('Start', 'Inizia')} · +${node.kind === 'review' ? 15 : 10} XP`
+    ? node.kind === 'review' ? t('Quiz starten', 'Inizia il quiz') : t('Einsteigen!', 'Saliamo!')
     : crowns < 3
-      ? t(`Krone ${crowns + 1} holen · +10 XP`, `Conquista la corona ${crowns + 1} · +10 XP`)
-      : t('Nochmal üben · +5 XP', 'Ripassa · +5 XP')
+      ? t(`Stempel ${crowns + 1} holen`, `Prendi il timbro ${crowns + 1}`)
+      : t('Nochmal fahren', 'Rifai il giro')
   return (
     <Sheet open onClose={onClose} color={color}>
       <div className="node-sheet">
         <div className="node-sheet-title">
           {title} <span className="lvl">{'⭐'.repeat(level)}</span>
         </div>
-        {node.kind === 'review' && <div className="node-sheet-sub">{t('Alle Spiele dieser Einheit gemischt. Schaffst du sie, geht die Truhe auf!', 'Tutti i giochi di questa unità mescolati. Se la superi, il forziere si apre!')}</div>}
+        {node.kind === 'review' && <div className="node-sheet-sub">{t('Alle Spiele dieser Linie gemischt. Schaffst du das Quiz, geht die Wundertüte auf!', 'Tutti i giochi di questa linea mescolati. Se superi il quiz, il sacchetto a sorpresa si apre!')}</div>}
         {prog?.done && (
-          <div className="crowns-row" aria-label={t(`${crowns} von 3 Kronen`, `${crowns} corone su 3`)}>
+          <div className="crowns-row" aria-label={t(`${crowns} von 3 Stempeln`, `${crowns} timbri su 3`)}>
             {[1, 2, 3].map((i) => (
-              <span key={i} className={'crown' + (i <= crowns ? ' on' : '')}>
-                👑
+              <span key={i} className={'crown stamp' + (i <= crowns ? ' on' : '')}>
+                ✓
               </span>
             ))}
-            {crowns >= 3 && <span className="legend-tag">🏅 {t('Legendär', 'Leggendario')}</span>}
+            {crowns >= 3 && <span className="legend-tag">⭐ {t('Profi!', 'Campione!')}</span>}
           </div>
         )}
         {!unlocked ? (

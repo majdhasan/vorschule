@@ -22,9 +22,9 @@ export function Me() {
         <div className="profile-main">
           <h1>{s.childName}</h1>
           <div className="profile-stats">
-            <span>⚡ {s.xp} XP</span>
-            <span>🔥 {t('Rekord', 'Record')} {s.bestStreak}</span>
-            <span>👑 {st.crowns}</span>
+            <span>🚋 {s.xp} km</span>
+            <span>🐾 {t('Rekord', 'Record')} {s.bestStreak}</span>
+            <span>🎫 {st.crowns}</span>
             <span>📚 {s.lessonsTotal}</span>
           </div>
         </div>
@@ -38,7 +38,7 @@ export function Me() {
       {tab === 'album' ? (
         <>
           <p className="muted small-print">
-            {t('Noch', 'Ancora')} <b>{toNext} XP</b> {t('bis zum nächsten Sticker. Truhen und Aufgaben geben auch Sticker – oder kauf welche im Laden!', 'al prossimo adesivo. Anche forzieri e missioni danno adesivi – oppure comprali nel negozio!')}
+            {t('Noch', 'Ancora')} <b>{toNext} km</b> {t('bis zum nächsten Sticker. Wundertüten und der Heute-Zettel geben auch Sticker – oder kauf welche im Kiosk!', 'al prossimo adesivo. Anche i sacchetti a sorpresa e il foglietto di oggi danno adesivi – oppure comprali al chiosco!')}
           </p>
           <div className="bar"><div className="bar-fill" style={{ width: `${((XP_PER_STICKER - toNext) / XP_PER_STICKER) * 100}%` }} /></div>
           {STICKER_SETS.map((set) => {
@@ -66,7 +66,7 @@ export function Me() {
                     )
                   })}
                 </div>
-                {have < items.length && <p className="muted small-print">{t('Ganzes Set sammeln:', 'Completa la serie:')} +{SET_BONUS_GEMS} 💎</p>}
+                {have < items.length && <p className="muted small-print">{t('Ganzes Set sammeln:', 'Completa la serie:')} +{SET_BONUS_GEMS} 🌰</p>}
               </section>
             )
           })}

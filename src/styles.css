@@ -176,6 +176,8 @@ h1, h2, h3 { margin: 0; font-weight: 800; }
 .crowns-row { display: flex; align-items: center; gap: 6px; font-size: 28px; }
 .crown { filter: grayscale(1); opacity: 0.4; }
 .crown.on { filter: none; opacity: 1; }
+.crown.stamp { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 3px dashed rgba(255,255,255,0.7); color: transparent; font-size: 20px; filter: none; opacity: 1; }
+.crown.stamp.on { border-style: solid; border-color: #fff; background: #fff; color: var(--ink); transform: rotate(-8deg); }
 .legend-tag { font-size: 15px; background: rgba(255,255,255,0.25); border-radius: 999px; padding: 4px 10px; }
 .level-chips { display: flex; gap: 8px; }
 .chip { flex: 1; min-height: 56px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.55); color: #fff; font-size: 20px; letter-spacing: -2px; }

@@ -335,11 +335,11 @@ export const useStore = create<State>()(
               nodeDone = true
               unitPassed = isReview
             }
-            lines.push({ label: isReview ? t('Prüfung', 'Verifica') : t('Lektion', 'Lezione'), xp: isReview ? 15 : 10 })
+            lines.push({ label: isReview ? t('Großes Quiz', 'Grande quiz') : t('Lektion', 'Lezione'), xp: isReview ? 15 : 10 })
           } else if (stars >= 2 && prev.crowns < 3 && p.level === nodePlayLevel(nodeEntry.node, prev)) {
             next.crowns = prev.crowns + 1
             crownUp = true
-            lines.push({ label: `${t('Krone', 'Corona')} ${next.crowns}`, xp: 10 })
+            lines.push({ label: `${t('Stempel', 'Timbro')} ${next.crowns}`, xp: 10 })
           } else {
             lines.push({ label: t('Wiederholung', 'Ripasso'), xp: 5 })
           }
@@ -350,9 +350,9 @@ export const useStore = create<State>()(
         } else {
           lines.push({ label: t('Übung', 'Esercizio'), xp: 8 })
         }
-        if (perfect) lines.push({ label: t('Perfekt-Bonus', 'Bonus perfetto'), xp: 5 })
-        if (p.maxCombo >= 5) lines.push({ label: `Combo ×${p.maxCombo}`, xp: 3 })
-        else if (p.maxCombo >= 3) lines.push({ label: `Combo ×${p.maxCombo}`, xp: 1 })
+        if (perfect) lines.push({ label: t('Alles richtig', 'Tutto giusto'), xp: 5 })
+        if (p.maxCombo >= 5) lines.push({ label: t(`${p.maxCombo} hintereinander`, `${p.maxCombo} di fila`), xp: 3 })
+        else if (p.maxCombo >= 3) lines.push({ label: t(`${p.maxCombo} hintereinander`, `${p.maxCombo} di fila`), xp: 1 })
         const xp = lines.reduce((a, l) => a + l.xp, 0)
         const legendary = crownUp && crowns >= 3
 

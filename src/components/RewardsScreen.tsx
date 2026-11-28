@@ -10,7 +10,7 @@ import { ChestReveal, RewardList } from './RewardReveal'
 
 const EMPTY = { xp: 0, gems: 0, stickers: [], setsCompleted: [] }
 
-/** After a lesson: quest progress, claimable quest chest, new stickers and medals. */
+/** After a lesson: today's note progress, claimable surprise bag, new stickers and medals. */
 export function RewardsScreen({ result, onNext }: { result: LessonResult; onNext: () => void }) {
   const s = useStore()
   const quests = todaysQuests(s)
@@ -20,7 +20,7 @@ export function RewardsScreen({ result, onNext }: { result: LessonResult; onNext
 
   useEffect(() => {
     const tm = setTimeout(() => {
-      if (claimable) speak(t('Alle Tagesaufgaben geschafft! Hol dir deine Belohnung!', 'Missioni di oggi completate! Prendi il tuo premio!'))
+      if (claimable) speak(t('Alles auf dem Heute-Zettel geschafft! Hol dir deine Belohnung!', 'Foglietto di oggi completato! Prendi il tuo premio!'))
       else if (result.newStickers.length) speak(t('Du hast einen neuen Sticker!', 'Hai un nuovo adesivo!'))
       else if (result.newMedals.length) speak(t('Du hast eine neue Medaille!', 'Hai una nuova medaglia!'))
       else {
@@ -31,12 +31,12 @@ export function RewardsScreen({ result, onNext }: { result: LessonResult; onNext
     return () => clearTimeout(tm)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (chest) return <ChestReveal title={t('Tagesaufgaben geschafft!', 'Missioni completate!')} open={() => s.claimQuests() ?? EMPTY} onDone={onNext} />
+  if (chest) return <ChestReveal title={t('Heute-Zettel geschafft!', 'Foglietto completato!')} open={() => s.claimQuests() ?? EMPTY} onDone={onNext} />
 
   return (
     <div className="end">
       <div className="end-top">
-        <h1 className="end-title">🎯 {t('Tagesaufgaben', 'Missioni di oggi')}</h1>
+        <h1 className="end-title">📝 {t('Berlis Heute-Zettel', 'Il foglietto di Berli')}</h1>
       </div>
       <QuestList animate big />
       {(result.newStickers.length > 0 || result.setsCompleted.length > 0) && <RewardList reward={{ ...EMPTY, stickers: result.newStickers, setsCompleted: result.setsCompleted }} />}

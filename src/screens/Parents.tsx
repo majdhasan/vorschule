@@ -127,7 +127,7 @@ export function Parents() {
             <span>{t('Tagesziel', 'Obiettivo del giorno')}</span>
             <span className="seg small">
               {[10, 20, 30, 50].map((g) => (
-                <button key={g} className={s.dailyGoal === g ? 'on' : ''} onClick={() => s.setDailyGoal(g)}>{g} XP</button>
+                <button key={g} className={s.dailyGoal === g ? 'on' : ''} onClick={() => s.setDailyGoal(g)}>{g} km</button>
               ))}
             </span>
           </div>
@@ -139,7 +139,7 @@ export function Parents() {
               ))}
             </span>
           </div>
-          <p className="muted small-print">{t('Ist das Limit erreicht, macht Berli Pause bis morgen. Der Pfad bleibt sichtbar.', 'Raggiunto il limite, Berli fa una pausa fino a domani. Il percorso resta visibile.')}</p>
+          <p className="muted small-print">{t('Ist das Limit erreicht, macht Berli Pause bis morgen. Die Strecke bleibt sichtbar.', 'Raggiunto il limite, Berli fa una pausa fino a domani. Il percorso resta visibile.')}</p>
           <div className="prow wrap">
             <span>{t('Avatar des Kindes', 'Avatar del bambino')}</span>
             <span className="avatar-pick">
@@ -151,16 +151,16 @@ export function Parents() {
         </section>
 
         <section className="pcard">
-          <h3>🏅 {t('Familien-Liga', 'Lega di famiglia')}</h3>
+          <h3>🧺 {t('Familien-Ausflug', 'Gita di famiglia')}</h3>
           <p className="muted">
             {t(
-              'Bis zu drei Erwachsene oder Geschwister sammeln wöchentliche XP mit. Wer spielt, sammelt nur Liga-XP – der Pfad des Kindes bleibt unverändert.',
-              'Fino a tre adulti o fratelli raccolgono XP settimanali. Chi gioca raccoglie solo XP della lega – il percorso del bambino non cambia.',
+              'Bis zu drei Erwachsene oder Geschwister fahren mit. Alle Kilometer zählen für den gemeinsamen Wochen-Ausflug – der Weg des Kindes bleibt unverändert.',
+              'Fino a tre adulti o fratelli viaggiano con Berli. Tutti i chilometri contano per la gita settimanale insieme – il percorso del bambino non cambia.',
             )}
           </p>
           {s.members.map((m) => (
             <div className="prow" key={m.id}>
-              <span>{m.avatar} {m.name} · {m.weekXp} XP</span>
+              <span>{m.avatar} {m.name} · {m.weekXp} km</span>
               <span className="prow-right">
                 <button className={'btn small ' + (s.activeMember === m.id ? 'green' : 'blue')} onClick={() => s.setActiveMember(s.activeMember === m.id ? '' : m.id)}>
                   {s.activeMember === m.id ? t('✓ spielt', '✓ gioca') : t('Jetzt spielen', 'Gioca ora')}
@@ -231,7 +231,7 @@ export function Parents() {
 
         <section className="pcard">
           <h3>📊 {t('Diese Woche', 'Questa settimana')}</h3>
-          <div className="week-chart" role="img" aria-label={t('XP der letzten 7 Tage', 'XP degli ultimi 7 giorni')}>
+          <div className="week-chart" role="img" aria-label={t('Kilometer der letzten 7 Tage', 'Chilometri degli ultimi 7 giorni')}>
             {Array.from({ length: 7 }, (_, i) => {
               const key = addDays(todayKey(), i - 6)
               const v = s.xpByDay[key] ?? 0
@@ -257,7 +257,7 @@ export function Parents() {
             )
           })()}
           <p className="muted small-print">
-            {t(`${s.mistakes.length} Fragen im Fehler-Training · 🧊 Streak-Schutz: ${s.freezes}`, `${s.mistakes.length} domande da ripassare · 🧊 Protezione serie: ${s.freezes}`)}
+            {t(`${s.mistakes.length} Fragen im Fehler-Training`, `${s.mistakes.length} domande da ripassare`)}
           </p>
         </section>
 
@@ -265,8 +265,8 @@ export function Parents() {
           <h3>{t('Fortschritt', 'Progressi')}</h3>
           <p className="muted">
             {t(
-              `${overall.p} Lektionen · ${overall.t ? Math.round((overall.c / overall.t) * 100) : 0}% richtig · ${s.xp} XP · ${Object.values(s.nodes).filter((n) => n.done).length} Pfad-Stationen geschafft · Serie: ${s.streak} Tag(e) · Rekord: ${s.bestStreak}`,
-              `${overall.p} lezioni · ${overall.t ? Math.round((overall.c / overall.t) * 100) : 0}% giuste · ${s.xp} XP · ${Object.values(s.nodes).filter((n) => n.done).length} tappe completate · Serie: ${s.streak} giorni · Record: ${s.bestStreak}`,
+              `${overall.p} Lektionen · ${overall.t ? Math.round((overall.c / overall.t) * 100) : 0}% richtig · ${s.xp} km · ${Object.values(s.nodes).filter((n) => n.done).length} Stationen geschafft · Tage hintereinander: ${s.streak} · Rekord: ${s.bestStreak}`,
+              `${overall.p} lezioni · ${overall.t ? Math.round((overall.c / overall.t) * 100) : 0}% giuste · ${s.xp} km · ${Object.values(s.nodes).filter((n) => n.done).length} tappe completate · Giorni di fila: ${s.streak} · Record: ${s.bestStreak}`,
             )}
           </p>
           <table className="ptable">

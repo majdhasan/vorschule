@@ -13,13 +13,13 @@ export type AchStats = {
 export type Achievement = { id: string; emoji: string; de: string; it: string; tiers: [number, number, number]; value: (s: AchStats) => number; unit: string; unitIt: string }
 
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: 'xp', emoji: '⚡', de: 'XP-Sammler', it: 'Collezionista di XP', tiers: [100, 500, 1500], value: (s) => s.xp, unit: 'XP', unitIt: 'XP' },
-  { id: 'streak', emoji: '🔥', de: 'Feuer und Flamme', it: 'Tutto fuoco', tiers: [3, 7, 30], value: (s) => s.bestStreak, unit: 'Tage', unitIt: 'giorni' },
+  { id: 'xp', emoji: '🚋', de: 'Vielfahrer', it: 'Grande viaggiatore', tiers: [100, 500, 1500], value: (s) => s.xp, unit: 'km', unitIt: 'km' },
+  { id: 'streak', emoji: '🐾', de: 'Stammgast', it: 'Ospite fisso', tiers: [3, 7, 30], value: (s) => s.bestStreak, unit: 'Tage', unitIt: 'giorni' },
   { id: 'perfect', emoji: '💯', de: 'Perfektionist', it: 'Perfezionista', tiers: [1, 10, 25], value: (s) => s.perfectTotal, unit: 'perfekte Lektionen', unitIt: 'lezioni perfette' },
   { id: 'lessons', emoji: '📚', de: 'Fleißig', it: 'Diligente', tiers: [10, 50, 150], value: (s) => s.lessonsTotal, unit: 'Lektionen', unitIt: 'lezioni' },
-  { id: 'crowns', emoji: '👑', de: 'Kronensammler', it: 'Collezionista di corone', tiers: [5, 20, 60], value: (s) => s.crowns, unit: 'Kronen', unitIt: 'corone' },
-  { id: 'legend', emoji: '🏅', de: 'Legende', it: 'Leggenda', tiers: [1, 5, 15], value: (s) => s.legendary, unit: 'legendäre Lektionen', unitIt: 'lezioni leggendarie' },
-  { id: 'chests', emoji: '🎁', de: 'Schatzsucher', it: 'Cacciatore di tesori', tiers: [1, 4, 8], value: (s) => s.chests, unit: 'Truhen', unitIt: 'forzieri' },
+  { id: 'crowns', emoji: '🎫', de: 'Stempelsammler', it: 'Collezionista di timbri', tiers: [5, 20, 60], value: (s) => s.crowns, unit: 'Stempel', unitIt: 'timbri' },
+  { id: 'legend', emoji: '⭐', de: 'Profi', it: 'Campione', tiers: [1, 5, 15], value: (s) => s.legendary, unit: 'Lektionen mit 3 Stempeln', unitIt: 'lezioni con 3 timbri' },
+  { id: 'chests', emoji: '🎁', de: 'Tütenfinder', it: 'Cacciatore di sorprese', tiers: [1, 4, 8], value: (s) => s.chests, unit: 'Wundertüten', unitIt: 'sacchetti a sorpresa' },
   { id: 'spuren', emoji: '✏️', de: 'Schreibprofi', it: 'Scrittore provetto', tiers: [3, 10, 25], value: (s) => s.spuren, unit: 'Nachspur-Runden', unitIt: 'esercizi di scrittura' },
   { id: 'stickers', emoji: '🏆', de: 'Stickerfan', it: 'Fan degli adesivi', tiers: [5, 15, 30], value: (s) => s.stickers, unit: 'Sticker', unitIt: 'adesivi' },
 ]
