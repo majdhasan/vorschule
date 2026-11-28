@@ -134,7 +134,7 @@ const COMBO: Record<Lang, Record<number, string>> = {
 }
 const RETRY = {
   de: ['Fast! Versuch es nochmal.', 'Nicht ganz. Probier es noch einmal.', 'Hmm, schau nochmal genau hin.'],
-  it: ['Quasi! Riprova.', 'Non proprio. Prova ancora.', 'Mmm, guarda bene.'],
+  it: ['Quasi! Riprova.', 'Non proprio. Prova ancora.', 'Guarda bene!'],
 }
 const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 

@@ -47,7 +47,7 @@ export function Practice({ onLesson }: Props) {
       <button
         className={'mistakes-card' + (mistakes ? '' : ' empty')}
         disabled={!mistakes || capped}
-        onClick={() => { speak(t('Fehler üben! Wir üben die Fragen, die noch schwer waren.', 'Ripassa gli errori! Rifacciamo le domande che erano difficili.')); onLesson({ kind: 'mistakes' }) }}
+        onClick={() => onLesson({ kind: 'mistakes' })}
       >
         <span className="mistakes-emoji">🩹</span>
         <span className="mistakes-text">

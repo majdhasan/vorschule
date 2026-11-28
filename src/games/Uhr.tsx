@@ -2,7 +2,7 @@ import type { Round } from '../components/ChoiceGame'
 import { Clock } from '../components/Clock'
 import { NUMBER_WORDS_DE } from '../data/misc'
 import { getLang } from '../lib/i18n'
-import { randInt, shuffle } from '../lib/util'
+import { drawUnique, randInt, shuffle } from '../lib/util'
 import type { Builder } from './types'
 
 const IT = ['', "È l'una", 'Sono le due', 'Sono le tre', 'Sono le quattro', 'Sono le cinque', 'Sono le sei', 'Sono le sette', 'Sono le otto', 'Sono le nove', 'Sono le dieci', 'Sono le undici', 'Sono le dodici']
@@ -10,8 +10,8 @@ const IT = ['', "È l'una", 'Sono le due', 'Sono le tre', 'Sono le quattro', 'So
 /** Vorschule: full hours only. Higher levels just mean more choices. */
 export const build: Builder = (level, { focus, count = 6 }) => {
   const it = getLang() === 'it'
-  return Array.from({ length: count }, (_, i): Round => {
-    const h = Number(focus?.[i]) || randInt(1, 12)
+  const hours = drawUnique(count, (i) => Number(focus?.[i]) || randInt(1, 12), String)
+  return hours.map((h): Round => {
     const nOpts = level === 1 ? 3 : 4
     const set = new Set([h])
     while (set.size < nOpts) set.add(randInt(1, 12))
@@ -28,7 +28,7 @@ export const build: Builder = (level, { focus, count = 6 }) => {
             <small>{o}:00</small>
           </span>
         ),
-        say: it ? IT[o] : `${NUMBER_WORDS_DE[o]} Uhr`,
+        say: it ? IT[o] : o === 1 ? 'ein Uhr' : `${NUMBER_WORDS_DE[o]} Uhr`,
       })),
       answer: String(h),
       columns: nOpts === 3 ? 3 : 2,

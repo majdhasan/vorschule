@@ -19,6 +19,19 @@ export function randInt(min: number, max: number) {
   return min + Math.floor(Math.random() * (max - min + 1))
 }
 
+/** n draws that avoid repeating a key while possible (small pools still repeat once exhausted). */
+export function drawUnique<T>(n: number, draw: (i: number) => T, key: (x: T) => string, tries = 40): T[] {
+  const seen = new Set<string>()
+  const out: T[] = []
+  for (let i = 0; i < n; i++) {
+    let x = draw(i)
+    for (let k = 0; k < tries && seen.has(key(x)); k++) x = draw(i)
+    seen.add(key(x))
+    out.push(x)
+  }
+  return out
+}
+
 export function range(n: number) {
   return Array.from({ length: n }, (_, i) => i)
 }

@@ -121,10 +121,10 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
     [],
   )
 
+  // the 🔊 bubble repeats everything: question and, where they are read, the options
   const tapBubble = () => {
-    phase.current = 'idle'
     setSpeakingKey(null)
-    speak(round.say ?? round.prompt)
+    void runPrompt()
   }
 
   const finishRound = (idx: number) => setFinished((f) => (f.includes(idx) ? f : [...f, idx]))
@@ -137,6 +137,10 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
     if (pos + 1 >= queue.length) {
       onFinish({ correct: firstTryCorrect, total: rounds.length, maxCombo, missed: missed.current, fixed: fixed.current })
     } else {
+      // same render as the new question, so its right answer never flashes green
+      setStatus('ask')
+      setWrongKeys([])
+      setOops(false)
       setPos(pos + 1)
     }
   }
@@ -206,6 +210,12 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
     else await speak(t('Schau, das hier ist richtig.', 'Guarda, questa è quella giusta.'))
   }
 
+  /** The "aussteigen?" sheet: hold the auto-advance; on "Weiterfahren" ask the question again. */
+  const pause = (paused: boolean) => {
+    if (paused) return clearTimeout(autoNext.current)
+    if (status === 'ask') void runPrompt()
+  }
+
   const cols = round.columns ?? (round.options.length <= 3 ? round.options.length : 2)
   const revealed = status !== 'ask'
   const mood: Mood = status === 'correct' ? (combo >= 3 ? 'cheer' : 'happy') : status === 'reveal' || oops ? 'think' : 'normal'
@@ -231,6 +241,7 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
       done={finished.length}
       total={rounds.length}
       onClose={onClose}
+      onPause={pause}
       note={note}
       onNext={revealed ? nextGuard(next) : undefined}
       nextPulse={status === 'reveal'}

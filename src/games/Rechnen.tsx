@@ -1,7 +1,7 @@
 import type { Round } from '../components/ChoiceGame'
 import { Dots } from '../components/Emojis'
 import { NUMBER_WORDS_DE, NUMBER_WORDS_IT } from '../data/misc'
-import { randInt, shuffle, coin } from '../lib/util'
+import { drawUnique, randInt, shuffle, coin } from '../lib/util'
 import { t, tr } from '../lib/i18n'
 import type { Builder } from './types'
 
@@ -13,17 +13,19 @@ export const build: Builder = (level, { focus, count = 6 }) => {
     .map((f) => /^(\d+)([+-])(\d+)$/.exec(f))
     .filter((m): m is RegExpExecArray => !!m)
     .map((m) => ({ a: Number(m[1]), minus: m[2] === '-', b: Number(m[3]) }))
-  return Array.from({ length: count }, (_, i): Round => {
-    let { a, b, minus } = fromFocus[i] ?? { a: 0, b: 0, minus: level >= 2 && coin() }
-    if (!a) {
-      if (minus) {
-        a = randInt(2, MAX)
-        b = randInt(1, a - 1)
-      } else {
-        a = randInt(1, level === 1 ? 5 : MAX - 1)
-        b = randInt(1, (level === 1 ? 6 : MAX) - a)
-      }
+  const draw = (i: number) => {
+    const f = fromFocus[i]
+    if (f) return f
+    const minus = level >= 2 && coin()
+    if (minus) {
+      const a = randInt(2, MAX)
+      return { a, b: randInt(1, a - 1), minus }
     }
+    const a = randInt(1, level === 1 ? 5 : MAX - 1)
+    return { a, b: randInt(1, (level === 1 ? 6 : MAX) - a), minus }
+  }
+  const sums = drawUnique(count, draw, (x) => `${x.a}${x.minus ? '-' : '+'}${x.b}`)
+  return sums.map(({ a, b, minus }): Round => {
     const res = minus ? a - b : a + b
     const nOpts = level === 3 ? 4 : 3
     const set = new Set([res])

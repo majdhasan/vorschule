@@ -24,7 +24,7 @@ function toRounds(qs: Quiz[], focus: string[] | undefined, count: number): Round
               <span className="row-label">{label}</span>
             </span>
           ),
-          say: label,
+          say: (it ? o.sayIt : o.say) ?? label,
           wide: true,
         }
       }),

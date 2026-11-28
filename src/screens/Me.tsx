@@ -3,7 +3,7 @@ import { ACHIEVEMENTS, MEDALS, tierOf } from '../data/achievements'
 import { STICKER_SETS, STICKERS, SET_BONUS_GEMS } from '../data/misc'
 import { achStats, XP_PER_STICKER, useStore } from '../lib/store'
 import { speak } from '../lib/speech'
-import { t } from '../lib/i18n'
+import { count, t } from '../lib/i18n'
 import { Mascot } from '../components/Mascot'
 
 /** "Ich": profile, medals and the sticker album grouped into sets. */
@@ -78,7 +78,7 @@ export function Me() {
             const v = a.value(st)
             const next = a.tiers[tier] ?? a.tiers[2]
             return (
-              <button key={a.id} className={'medal' + (tier ? ' got' : '')} onClick={() => speak(`${t(a.de, a.it)}. ${tier < 3 ? t(`Noch ${next - v} ${a.unit} bis zur nächsten Medaille.`, `Ancora ${next - v} ${a.unitIt} alla prossima medaglia.`) : t('Goldmedaille!', 'Medaglia d’oro!')}`)}>
+              <button key={a.id} className={'medal' + (tier ? ' got' : '')} onClick={() => speak(`${t(a.de, a.it)}. ${tier < 3 ? t(`Noch ${count(next - v, a.one, [a.unit, a.unitIt])} bis zur nächsten Medaille.`, `Ancora ${count(next - v, a.one, [a.unit, a.unitIt])} alla prossima medaglia.`) : t('Goldmedaille!', 'Medaglia d’oro!')}`)}>
                 <span className="medal-emoji">{a.emoji}</span>
                 <span className="medal-main">
                   <b>{t(a.de, a.it)}</b>

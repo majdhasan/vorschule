@@ -24,6 +24,13 @@ export default function Memory({ level, onFinish, onClose }: GameProps) {
   const [lock, setLock] = useState(false)
   const [done, setDone] = useState(false)
   const timers = useRef<number[]>([])
+  const alive = useRef(true)
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
 
   useEffect(() => {
     const tm = window.setTimeout(() => speak(t('Finde die Paare! Welche zwei Bilder sind gleich?', 'Trova le coppie! Quali due immagini sono uguali?')), 300)
@@ -57,8 +64,10 @@ export default function Memory({ level, onFinish, onClose }: GameProps) {
         setDone(true)
         // generous: up to 2.5 moves per pair still counts as perfect
         const ratio = Math.min(1, (pairs * 2.5) / totalMoves)
-        speak(t('Alle Paare gefunden! Super!', 'Hai trovato tutte le coppie! Bravo!'))
-        later(() => onFinish({ correct: Math.round(ratio * 10), total: 10, maxCombo: 0, missed: [], fixed: [] }), 1500)
+        // let Berli finish the praise before the ticket (leaving the lesson stops speech)
+        void speak(t('Alle Paare gefunden! Super!', 'Hai trovato tutte le coppie! Bravo!')).then(
+          () => alive.current && later(() => onFinish({ correct: Math.round(ratio * 10), total: 10, maxCombo: 0, missed: [], fixed: [] }), 400),
+        )
       }
     } else {
       setLock(true)

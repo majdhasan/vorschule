@@ -1,7 +1,8 @@
 export type Quiz = {
   q: string // German question (also the stable id)
   qIt: string
-  options: { label: string; it: string; emoji: string }[]
+  /** say / sayIt: how the voice should read the option when it differs from the label ("112") */
+  options: { label: string; it: string; emoji: string; say?: string; sayIt?: string }[]
   answer: number // index into options
   fact?: string // spoken after a correct answer
   factIt?: string
@@ -85,7 +86,7 @@ export const BERLIN: Quiz[] = [
   },
   {
     q: 'Welche Nummer rufst du an, wenn es brennt?', qIt: 'Quale numero chiami se c’è un incendio?',
-    options: [{ label: '112', it: '112', emoji: '🚒' }, { label: '123', it: '123', emoji: '🔢' }, { label: '999', it: '999', emoji: '📞' }],
+    options: [{ label: '112', it: '112', emoji: '🚒', say: 'eins, eins, zwei', sayIt: 'uno, uno, due' }, { label: '123', it: '123', emoji: '🔢', say: 'eins, zwei, drei', sayIt: 'uno, due, tre' }, { label: '999', it: '999', emoji: '📞', say: 'neun, neun, neun', sayIt: 'nove, nove, nove' }],
     answer: 0, fact: 'Eins, eins, zwei – die Feuerwehr kommt herbei!', factIt: 'Uno, uno, due: arrivano i pompieri!',
   },
 ]
@@ -112,7 +113,7 @@ export const SCHULWEG: Quiz[] = [
     answer: 1,
   },
   {
-    q: 'Was nimmst du als Pause mit in die Schule?', qIt: 'Cosa porti a scuola per la merenda?',
+    q: 'Was nimmst du für die Pause mit in die Schule?', qIt: 'Cosa porti a scuola per la merenda?',
     options: [{ label: 'Brot und Apfel', it: 'Pane e mela', emoji: '🍎' }, { label: 'Eine Torte', it: 'Una torta', emoji: '🎂' }, { label: 'Nichts', it: 'Niente', emoji: '🤷' }],
     answer: 0,
   },
@@ -132,7 +133,7 @@ export const SCHULWEG: Quiz[] = [
     answer: 0,
   },
   {
-    q: 'Jemand möchte etwas sagen. Was machst du in der Schule?', qIt: 'Vuoi dire qualcosa. Cosa fai a scuola?',
+    q: 'Du möchtest in der Schule etwas sagen. Was machst du?', qIt: 'Vuoi dire qualcosa. Cosa fai a scuola?',
     options: [{ label: 'Hand heben', it: 'Alzo la mano', emoji: '🙋' }, { label: 'Laut rufen', it: 'Grido forte', emoji: '📣' }, { label: 'Auf den Tisch klettern', it: 'Salgo sul banco', emoji: '🧗' }],
     answer: 0,
   },
@@ -147,8 +148,8 @@ export const SCHULWEG: Quiz[] = [
     answer: 0,
   },
   {
-    q: 'Welche Zahl rufst du bei einem Notfall?', qIt: 'Quale numero chiami in caso di emergenza?',
-    options: [{ label: '112', it: '112', emoji: '🚑' }, { label: '555', it: '555', emoji: '📞' }, { label: '100', it: '100', emoji: '💯' }],
+    q: 'Welche Nummer rufst du bei einem Notfall an?', qIt: 'Quale numero chiami in caso di emergenza?',
+    options: [{ label: '112', it: '112', emoji: '🚑', say: 'eins, eins, zwei', sayIt: 'uno, uno, due' }, { label: '555', it: '555', emoji: '📞', say: 'fünf, fünf, fünf', sayIt: 'cinque, cinque, cinque' }, { label: '100', it: '100', emoji: '💯', say: 'eins, null, null', sayIt: 'uno, zero, zero' }],
     answer: 0,
   },
 ]

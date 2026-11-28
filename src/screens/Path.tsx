@@ -4,7 +4,7 @@ import { THEMES } from '../data/misc'
 import { gameById } from '../games'
 import { capReached, nodePlayLevel, pathStatus, streakInfo, todaysQuests, useStore } from '../lib/store'
 import { speak } from '../lib/speech'
-import { t } from '../lib/i18n'
+import { count, t } from '../lib/i18n'
 import { readableDark, tint, todayKey } from '../lib/util'
 import { Mascot } from '../components/Mascot'
 import { Sheet } from '../components/Sheet'
@@ -19,6 +19,8 @@ import type { Launch } from './GameScreen'
 
 type Props = { onLesson: (l: Launch) => void }
 
+const KM1: [string, string] = ['einen Kilometer', 'un chilometro']
+const KM: [string, string] = ['Kilometer', 'chilometri']
 const EMPTY = { xp: 0, gems: 0, stickers: [], setsCompleted: [] }
 const LAST_UNIT = UNITS[UNITS.length - 1].id
 
@@ -111,10 +113,10 @@ export function Path({ onLesson }: Props) {
           <button className={'tstat' + (sk.doneToday ? '' : ' cold')} onClick={() => setSheet('streak')} aria-label={t(`${sk.streak} Tage mit Berli`, `${sk.streak} giorni con Berli`)}>
             <span className="tstat-ic">🐾</span> {sk.streak}
           </button>
-          <button className="tstat" onClick={() => speak(t(`Du hast ${s.gems} Kastanien. Im Kiosk kannst du damit Sachen kaufen.`, `Hai ${s.gems} castagne. Al chiosco puoi comprarci delle cose.`))} aria-label={t(`${s.gems} Kastanien`, `${s.gems} castagne`)}>
+          <button className="tstat" onClick={() => speak(t(`Du hast ${count(s.gems, ['eine Kastanie', 'una castagna'], ['Kastanien', 'castagne'])}. Im Kiosk kannst du damit Sachen kaufen.`, `Hai ${count(s.gems, ['eine Kastanie', 'una castagna'], ['Kastanien', 'castagne'])}. Al chiosco puoi comprarci delle cose.`))} aria-label={t(`${s.gems} Kastanien`, `${s.gems} castagne`)}>
             <span className="tstat-ic">🌰</span> {s.gems}
           </button>
-          <button className="tstat" onClick={() => speak(goalPct >= 1 ? t('Tagesziel geschafft!', 'Traguardo di oggi raggiunto!') : t(`Noch ${s.dailyGoal - s.daily.xp} Kilometer bis zum Tagesziel.`, `Ancora ${s.dailyGoal - s.daily.xp} chilometri al traguardo di oggi.`))} aria-label={t(`${s.xp} Kilometer, Tagesziel`, `${s.xp} chilometri, traguardo di oggi`)}>
+          <button className="tstat" onClick={() => speak(goalPct >= 1 ? t('Tagesziel geschafft!', 'Traguardo di oggi raggiunto!') : t(`Noch ${count(s.dailyGoal - s.daily.xp, KM1, KM)} bis zum Tagesziel.`, `Ancora ${count(s.dailyGoal - s.daily.xp, KM1, KM)} al traguardo di oggi.`))} aria-label={t(`${s.xp} Kilometer, Tagesziel`, `${s.xp} chilometri, traguardo di oggi`)}>
             <span className="goal-ring" style={{ ['--p' as string]: `${goalPct * 360}deg` } as React.CSSProperties}>
               <span>🚋</span>
             </span>
@@ -153,7 +155,7 @@ export function Path({ onLesson }: Props) {
           </span>
           <span className="chip-num">{questsDone}/{quests.length}</span>
         </button>
-        <button className="chip-card" onClick={() => { setSheet('league'); speak(t(`Familien-Ausflug: Zusammen seid ihr diese Woche ${tripKm} Kilometer gefahren.`, `Gita di famiglia: insieme questa settimana avete fatto ${tripKm} chilometri.`)) }}>
+        <button className="chip-card" onClick={() => { setSheet('league'); speak(t(`Familien-Ausflug: Zusammen seid ihr diese Woche ${count(tripKm, KM1, KM)} gefahren.`, `Gita di famiglia: insieme questa settimana avete fatto ${count(tripKm, KM1, KM)}.`)) }}>
           <span className="chip-emoji">🧺</span>
           <span className="chip-main">
             <span className="chip-title">{t('Familie', 'Famiglia')}</span>

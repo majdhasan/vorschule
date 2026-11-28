@@ -17,11 +17,13 @@ type Props = {
   note?: ReactNode
   onNext?: () => void
   nextPulse?: boolean
+  /** called with true while the quit sheet is open, false when the ride goes on */
+  onPause?: (paused: boolean) => void
   className?: string
 }
 
 /** A ride: home button + stop track on top, the game in the middle, optional tray at the bottom. */
-export function LessonShell({ done, total, onClose, children, tools, note, onNext, nextPulse, className }: Props) {
+export function LessonShell({ done, total, onClose, children, tools, note, onNext, nextPulse, onPause, className }: Props) {
   const sound = useStore((s) => s.sound)
   const [ask, setAsk] = useState(false)
   const [noVoice, setNoVoice] = useState(false)
@@ -35,7 +37,13 @@ export function LessonShell({ done, total, onClose, children, tools, note, onNex
   const requestClose = () => {
     if (done <= 0) return onClose()
     setAsk(true)
+    onPause?.(true)
     speak(t('Willst du wirklich aussteigen?', 'Vuoi davvero scendere?'))
+  }
+  const rideOn = () => {
+    stopSpeech()
+    setAsk(false)
+    onPause?.(false)
   }
 
   return (
@@ -65,12 +73,12 @@ export function LessonShell({ done, total, onClose, children, tools, note, onNex
           </div>
         </footer>
       )}
-      <Sheet open={ask} onClose={() => setAsk(false)} light>
+      <Sheet open={ask} onClose={rideOn} light>
         <div className="quit">
           <Mascot mood="think" size={88} />
           <h2>{t('Wirklich aussteigen?', 'Vuoi scendere?')}</h2>
           <p className="muted">{t('Dann ist diese Fahrt zu Ende.', 'Allora questo viaggio finisce qui.')}</p>
-          <button className="btn primary block" onClick={() => { stopSpeech(); setAsk(false) }}>
+          <button className="btn primary block" onClick={rideOn}>
             🚋 {t('Weiterfahren', 'Continua il viaggio')}
           </button>
           <button className="btn quiet-danger block" onClick={() => { stopSpeech(); onClose() }}>

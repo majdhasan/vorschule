@@ -30,8 +30,10 @@ function sayFor(ch: string) {
     return { text: `Ripassa la ${ch} ${kind}.${order}`, say: `Ripassa la ${name} ${kind}.${order}` }
   }
   const order = n > 1 ? ' Fang bei der Eins an.' : ''
-  const text = digit ? `Fahre die Zahl ${ch} nach.${order}` : lower ? `Fahre das kleine ${ch.toUpperCase()} nach.${order}` : `Fahre das große ${ch} nach.${order}`
-  return { text, say: text }
+  // shown with the glyph's own case; spoken with a capital, which the voice reads as the letter name
+  const text = digit ? `Fahre die Zahl ${ch} nach.${order}` : lower ? `Fahre das kleine ${ch} nach.${order}` : `Fahre das große ${ch} nach.${order}`
+  const say = lower ? `Fahre das kleine ${ch.toUpperCase()} nach.${order}` : text
+  return { text, say }
 }
 
 /** Spoken while the demo draws: "Erst eins, dann zwei, dann drei." */

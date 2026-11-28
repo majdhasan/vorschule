@@ -2,7 +2,7 @@ import type { Round } from '../components/ChoiceGame'
 import { SEASONS, WEEKDAYS } from '../data/misc'
 import { speak } from '../lib/speech'
 import { cap, getLang, t } from '../lib/i18n'
-import { pickN, randInt, shuffle, coin } from '../lib/util'
+import { pickN, shuffle, coin, range } from '../lib/util'
 import type { Builder } from './types'
 
 type Daily = { q: string; qIt: string; a: [string, string, string]; d: [string, string, string][] }
@@ -85,7 +85,7 @@ function fromItem(item: string): Round | null {
 export const build: Builder = (level, { focus, count = 6 }) => {
   const focused = (focus ?? []).map(fromItem).filter((r): r is Round => !!r)
   const out: Round[] = []
-  for (let k = 0; k < 2; k++) out.push(weekday(randInt(0, 6), level >= 2 ? coin() : true))
+  for (const d of pickN(range(7), 2)) out.push(weekday(d, level >= 2 ? coin() : true))
   for (const s of pickN(SEASONS, 2)) out.push(season(s))
   for (const q of pickN(DAILY, 2)) out.push(daily(q))
   return [...focused, ...shuffle(out)].slice(0, count)

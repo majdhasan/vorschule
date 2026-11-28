@@ -1,5 +1,5 @@
 import { seededShuffle } from '../lib/util'
-import { t } from '../lib/i18n'
+import { count, t } from '../lib/i18n'
 
 /** Per-day counters that quests read from. */
 export type Daily = {
@@ -32,7 +32,7 @@ const sum = (d: Daily, ids: string[]) => ids.reduce((a, id) => a + (d.games[id] 
 
 export const xpQuest = (goal: number): Quest => ({
   id: 'xp', de: `Fahre ${goal} km`, it: `Percorri ${goal} km`, emoji: '🚋', target: goal,
-  value: (d) => d.xp, left: (n) => t(`Noch ${n} Kilometer bis zum Ziel!`, `Ancora ${n} chilometri al traguardo!`),
+  value: (d) => d.xp, left: (n) => t(`Noch ${count(n, ['ein Kilometer', 'un chilometro'], ['Kilometer', 'chilometri'])} bis zum Ziel!`, `Ancora ${count(n, ['ein Kilometer', 'un chilometro'], ['Kilometer', 'chilometri'])} al traguardo!`),
 })
 
 const POOL: Quest[] = [

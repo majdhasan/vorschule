@@ -13,6 +13,12 @@ export function setLang(l: Lang) {
 /** The string for the current language. */
 export const t = (de: string, it: string) => (current === 'it' ? it : de)
 
+/**
+ * "n things" for speech: a voice reads "1 Tag" as "eins Tag", so 1 uses its own
+ * words ("ein Tag" / "un giorno"). one/many are [German, Italian].
+ */
+export const count = (n: number, one: [string, string], many: [string, string]) => t(n === 1 ? one[0] : `${n} ${many[0]}`, n === 1 ? one[1] : `${n} ${many[1]}`)
+
 /** Pick from a {de, it} record. */
 export const tr = <T,>(o: { de: T; it: T }): T => o[current]
 

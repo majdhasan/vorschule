@@ -1,6 +1,6 @@
 import type { Unit } from '../data/path'
 import { speak } from '../lib/speech'
-import { t } from '../lib/i18n'
+import { count, t } from '../lib/i18n'
 
 type Props = { unit: Unit; number: number; done: number; total: number; reached: boolean }
 
@@ -14,7 +14,7 @@ export function LineSign({ unit, number, done, total, reached }: Props) {
         ? t(`Linie ${number} geschafft! Endstation ${unit.place}.`, `Linea ${number} completata! Capolinea: ${unit.placeIt}.`)
         : !reached
           ? t(`Linie ${number} Richtung ${unit.place}. Erst die Linie davor!`, `Linea ${number} direzione ${unit.placeIt}. Prima la linea precedente!`)
-          : t(`Linie ${number} Richtung ${unit.place}. Noch ${left} ${left === 1 ? 'Halt' : 'Halte'}.`, `Linea ${number} direzione ${unit.placeIt}. Ancora ${left} ${left === 1 ? 'fermata' : 'fermate'}.`),
+          : t(`Linie ${number} Richtung ${unit.place}. Noch ${count(left, ['ein Halt', 'una fermata'], ['Halte', 'fermate'])}.`, `Linea ${number} direzione ${unit.placeIt}. Ancora ${count(left, ['ein Halt', 'una fermata'], ['Halte', 'fermate'])}.`),
     )
   return (
     <button className={'line-sign' + (reached ? '' : ' locked')} onClick={say} aria-label={t(`Linie ${number} Richtung ${unit.place}`, `Linea ${number} direzione ${unit.placeIt}`)}>

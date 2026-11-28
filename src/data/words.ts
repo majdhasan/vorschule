@@ -137,7 +137,7 @@ export const SYLLABLE_WORDS_IT = WORDS.filter((w) => w.itSyl > 0 && w.itSyl <= 4
 // Rhyme groups: each group rhymes internally; items have an emoji.
 export type RhymeWord = { word: string; emoji: string }
 export const RHYME_GROUPS: RhymeWord[][] = [
-  [{ word: 'Haus', emoji: '🏠' }, { word: 'Maus', emoji: '🐭' }, { word: 'Laus', emoji: '🐜' }],
+  [{ word: 'Haus', emoji: '🏠' }, { word: 'Maus', emoji: '🐭' }, { word: 'Strauß', emoji: '💐' }],
   [{ word: 'Hund', emoji: '🐶' }, { word: 'Mund', emoji: '👄' }],
   [{ word: 'Katze', emoji: '🐱' }, { word: 'Tatze', emoji: '🐾' }],
   [{ word: 'Sonne', emoji: '☀️' }, { word: 'Tonne', emoji: '🗑️' }],
@@ -146,7 +146,7 @@ export const RHYME_GROUPS: RhymeWord[][] = [
   [{ word: 'Baum', emoji: '🌳' }, { word: 'Traum', emoji: '💭' }, { word: 'Schaum', emoji: '🫧' }],
   [{ word: 'Schuh', emoji: '👟' }, { word: 'Kuh', emoji: '🐮' }],
   [{ word: 'Zahn', emoji: '🦷' }, { word: 'Hahn', emoji: '🐓' }, { word: 'Bahn', emoji: '🚆' }],
-  [{ word: 'Zug', emoji: '🚂' }, { word: 'Flug', emoji: '✈️' }, { word: 'Krug', emoji: '🏺' }],
+  [{ word: 'Zug', emoji: '🚂' }, { word: 'Flug', emoji: '✈️' }],
   [{ word: 'Brot', emoji: '🍞' }, { word: 'Boot', emoji: '⛵' }, { word: 'rot', emoji: '🔴' }],
   [{ word: 'Reis', emoji: '🍚' }, { word: 'Eis', emoji: '🍦' }],
   [{ word: 'Schwein', emoji: '🐷' }, { word: 'Bein', emoji: '🦵' }, { word: 'Stein', emoji: '🪨' }],
@@ -160,7 +160,7 @@ export const RHYME_GROUPS: RhymeWord[][] = [
   [{ word: 'Fisch', emoji: '🐟' }, { word: 'Tisch', emoji: '🪑' }],
   [{ word: 'Ring', emoji: '💍' }, { word: 'Schmetterling', emoji: '🦋' }],
   [{ word: 'Ball', emoji: '⚽' }, { word: 'Knall', emoji: '💥' }],
-  [{ word: 'Kerze', emoji: '🕯️' }, { word: 'Herzen', emoji: '💕' }],
+  [{ word: 'Igel', emoji: '🦔' }, { word: 'Spiegel', emoji: '🪞' }],
   [{ word: 'Bär', emoji: '🐻' }, { word: 'Meer', emoji: '🌊' }],
   [{ word: 'Pfanne', emoji: '🍳' }, { word: 'Kanne', emoji: '🫖' }, { word: 'Tanne', emoji: '🎄' }],
 ]
