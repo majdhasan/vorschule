@@ -34,7 +34,7 @@ export const build: Builder = (level, { childName, focus, count = 6 }) => {
       // audio only: the glyph is not shown, so it can't be solved by shape matching
       return {
         prompt: it ? 'Ascolta bene: quale lettera cerco?' : 'Hör gut zu: Welchen Buchstaben suche ich?',
-        say: it ? `Trova la ${nm(L)}. ${nm(L)}.` : `Finde das ${L}. ${L}.`,
+        say: it ? `Trova la ${nm(L)}.` : `Finde das ${L}.`,
         item: L,
         visual: <div className="listen-card">👂 🔊</div>,
         options: opts.map((o) => ({ key: o, node: <span className="letter-opt">{o}</span>, say: nm(o) })),

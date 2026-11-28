@@ -12,10 +12,14 @@ export function pickFocus<T>(pool: readonly T[], n: number, key: (x: T) => strin
   return [...f, ...pickN(pool, Math.max(0, n - f.length), (x) => f.includes(x))].slice(0, n)
 }
 
-/** How a German teacher "lautiert" a letter (sound, not letter name). */
+/**
+ * How a German teacher "lautiert" a letter (sound, not letter name), written so a
+ * speech voice says ONE sound: "fff"/"mmm" get spelled out ("eff eff eff"), so
+ * continuous sounds use a short syllable like the plosives do.
+ */
 export const LAUT: Record<string, string> = {
-  A: 'a', B: 'bö', C: 'kö', D: 'dö', E: 'e', F: 'fff', G: 'gö', H: 'hö', I: 'i', J: 'jö', K: 'kö', L: 'lll', M: 'mmm',
-  N: 'nnn', O: 'o', P: 'pö', Q: 'kwö', R: 'rrr', S: 'sss', T: 'tö', U: 'u', V: 'fff', W: 'wö', X: 'ks', Y: 'ü', Z: 'zö',
+  A: 'a', B: 'bö', C: 'kö', D: 'dö', E: 'e', F: 'fö', G: 'gö', H: 'hö', I: 'i', J: 'jö', K: 'kö', L: 'lö', M: 'mö',
+  N: 'nö', O: 'o', P: 'pö', Q: 'ku', R: 'rö', S: 'sö', T: 'tö', U: 'u', V: 'fö', W: 'wö', X: 'iks', Y: 'ü', Z: 'zö',
 }
 
 /** What the voice says for a letter: the German sound, or the Italian letter name. */

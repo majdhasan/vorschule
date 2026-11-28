@@ -33,7 +33,7 @@ export const build: Builder = (level, { focus, count = 6 }) => {
     const opts = shuffle([letter, ...pickN(letters, nOpts - 1, (l) => l === letter)])
     return {
       prompt: it ? `Con quale lettera comincia «${name}»?` : `Mit welchem Laut beginnt „${name}“?`,
-      say: it ? `Con quale lettera comincia ${name}? ${name}.` : `Mit welchem Laut beginnt ${name}? ${name}.`,
+      say: it ? `Con quale lettera comincia ${name}?` : `Mit welchem Laut beginnt ${name}?`,
       item: w.de,
       visual: (
         <div className="word-card">
