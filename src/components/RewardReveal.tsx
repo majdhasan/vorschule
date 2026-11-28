@@ -44,7 +44,7 @@ export function ChestReveal({ open, title, emoji = '🎁', onDone }: { open: () 
       )}
       <p className="reveal-hint">{reward ? '' : taps ? t('Nochmal tippen!', 'Tocca ancora!') : t('Tippe auf die Wundertüte!', 'Tocca il sacchetto a sorpresa!')}</p>
       {reward && (
-        <button className="btn green block reveal-btn" onClick={onDone}>
+        <button className="btn primary block reveal-btn" onClick={onDone}>
           {t('Weiter', 'Avanti')} ➜
         </button>
       )}

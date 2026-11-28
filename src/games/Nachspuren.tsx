@@ -93,7 +93,7 @@ export default function Nachspuren({ level, childName, onFinish, onClose }: Game
     ctx.clearRect(0, 0, size, size)
     hc.clearRect(0, 0, size, size)
     ctx.fillStyle = '#d9d9d9'
-    ctx.font = `800 ${size * 0.78}px Nunito, 'Arial Rounded MT Bold', sans-serif`
+    ctx.font = `700 ${size * 0.78}px Andika, sans-serif`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(ch, size / 2, size / 2 + size * 0.04)
@@ -249,10 +249,10 @@ export default function Nachspuren({ level, childName, onFinish, onClose }: Game
 
   const footer = (
     <div className="trace-actions">
-      <button className="btn white icon" onClick={clear} aria-label={t('Löschen', 'Cancella')}>🧽</button>
-      {strokes && <button className="btn white icon" onClick={() => demo(true)} aria-label={t('Zeig mir wie', 'Fammi vedere')}>👀</button>}
-      <button className="btn white icon" onClick={skip} aria-label={t('Überspringen', 'Salta')}>⏭️</button>
-      <button className="btn green grow" onClick={() => evaluate(false)}>✓ {t('Fertig', 'Fatto')}</button>
+      <button className="btn quiet icon" onClick={clear} aria-label={t('Löschen', 'Cancella')}>🧽</button>
+      {strokes && <button className="btn quiet icon" onClick={() => demo(true)} aria-label={t('Zeig mir wie', 'Fammi vedere')}>👀</button>}
+      <button className="btn quiet icon" onClick={skip} aria-label={t('Überspringen', 'Salta')}>⏭️</button>
+      <button className="btn primary grow" onClick={() => evaluate(false)}>✓ {t('Fertig', 'Fatto')}</button>
     </div>
   )
 

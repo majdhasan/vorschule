@@ -119,14 +119,14 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pos])
 
-  // A pre-reader may not know the green button: say it after a short idle.
+  // A pre-reader may not know the check button: say it after a short idle.
   useEffect(() => {
     if (!selected || checked) return
     const tm = setTimeout(() => {
       setNudge(true)
       if (nudges.current < 2) {
         nudges.current += 1
-        speak(t('Drück auf den grünen Knopf!', 'Premi il pulsante verde!'))
+        speak(t('Drück unten auf den Haken-Knopf!', 'Premi il pulsante con la spunta qui sotto!'))
       }
     }, 3500)
     return () => clearTimeout(tm)
@@ -230,7 +230,7 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
 
   const footer =
     checked === null ? (
-      <button className={'btn green block' + (selected && nudge ? ' pulse' : '')} disabled={!selected} onClick={guard(check)}>
+      <button className={'btn primary block' + (selected && nudge ? ' pulse' : '')} disabled={!selected} onClick={guard(check)}>
         ✓ {t('Überprüfen', 'Controlla')}
       </button>
     ) : checked === 'wrong' ? (
@@ -242,7 +242,7 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
             <div className="feedback-sub">{t('Versuch es nochmal!', 'Prova ancora!')}</div>
           </div>
         </div>
-        <button className="btn block red" onClick={guard(tryAgain)}>
+        <button className="btn block retry" onClick={guard(tryAgain)}>
           🔁 {t('Nochmal versuchen', 'Riprova')}
         </button>
       </div>
@@ -260,7 +260,7 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
             {checked === 'correct' && round.fact && <div className="feedback-sub">{round.fact}</div>}
           </div>
         </div>
-        <button className={'btn block ' + (checked === 'correct' ? 'green' : 'red')} onClick={guard(next)}>
+        <button className={'btn block ' + (checked === 'correct' ? 'correct' : 'retry')} onClick={guard(next)}>
           {t('Weiter', 'Avanti')} ➜
         </button>
       </div>

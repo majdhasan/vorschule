@@ -48,7 +48,7 @@ export function Parents() {
             onKeyDown={(e) => e.key === 'Enter' && Number(input) === a * b && s.setParentUnlocked(true)}
             aria-label={t('Ergebnis', 'Risultato')}
           />
-          <button className="btn green" onClick={() => Number(input) === a * b && s.setParentUnlocked(true)}>{t('Öffnen', 'Apri')}</button>
+          <button className="btn primary" onClick={() => Number(input) === a * b && s.setParentUnlocked(true)}>{t('Öffnen', 'Apri')}</button>
         </div>
       </div>
     )
@@ -91,7 +91,7 @@ export function Parents() {
     <div className="practice">
       <header className="page-head">
         <h1>👨‍👩‍👦 {t('Elternbereich', 'Area genitori')}</h1>
-        <button className="btn gray small" onClick={() => s.setParentUnlocked(false)}>🔒 {t('Sperren', 'Blocca')}</button>
+        <button className="btn quiet small" onClick={() => s.setParentUnlocked(false)}>🔒 {t('Sperren', 'Blocca')}</button>
       </header>
       <div className="parents">
         <section className="pcard">
@@ -116,7 +116,7 @@ export function Parents() {
             <span>{t('Name des Kindes', 'Nome del bambino')}</span>
             <span className="prow-right">
               <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('z. B. Leo', 'per es. Leo')} />
-              <button className="btn blue small" onClick={() => s.setName(name.trim())}>{t('Speichern', 'Salva')}</button>
+              <button className="btn secondary small" onClick={() => s.setName(name.trim())}>{t('Speichern', 'Salva')}</button>
             </span>
           </label>
           <label className="prow">
@@ -162,10 +162,10 @@ export function Parents() {
             <div className="prow" key={m.id}>
               <span>{m.avatar} {m.name} · {m.weekXp} km</span>
               <span className="prow-right">
-                <button className={'btn small ' + (s.activeMember === m.id ? 'green' : 'blue')} onClick={() => s.setActiveMember(s.activeMember === m.id ? '' : m.id)}>
+                <button className={'btn small ' + (s.activeMember === m.id ? 'correct' : 'secondary')} onClick={() => s.setActiveMember(s.activeMember === m.id ? '' : m.id)}>
                   {s.activeMember === m.id ? t('✓ spielt', '✓ gioca') : t('Jetzt spielen', 'Gioca ora')}
                 </button>
-                <button className="btn small gray" onClick={() => s.removeMember(m.id)} aria-label={t(`${m.name} entfernen`, `Rimuovi ${m.name}`)}>✕</button>
+                <button className="btn small quiet" onClick={() => s.removeMember(m.id)} aria-label={t(`${m.name} entfernen`, `Rimuovi ${m.name}`)}>✕</button>
               </span>
             </div>
           ))}
@@ -178,7 +178,7 @@ export function Parents() {
               </span>
               <span className="prow-right">
                 <input className="input" value={memberName} onChange={(e) => setMemberName(e.target.value)} placeholder={t('z. B. Mama', 'per es. Mamma')} />
-                <button className="btn blue small" disabled={!memberName.trim()} onClick={() => { s.addMember(memberName.trim(), memberAvatar); setMemberName('') }}>+</button>
+                <button className="btn secondary small" disabled={!memberName.trim()} onClick={() => { s.addMember(memberName.trim(), memberAvatar); setMemberName('') }}>+</button>
               </span>
             </div>
           )}
@@ -205,7 +205,7 @@ export function Parents() {
                   <option key={v.name} value={v.name}>{v.label}</option>
                 ))}
               </select>
-              <button className="btn blue small" onClick={() => speak(sample)}>▶ Test</button>
+              <button className="btn secondary small" onClick={() => speak(sample)}>▶ Test</button>
             </span>
           </div>
           {voices.length === 0 && <p className="muted">{t('Keine deutsche Stimme gefunden – siehe Hinweis unten.', 'Nessuna voce italiana trovata – vedi i consigli qui sotto.')}</p>}
@@ -327,8 +327,8 @@ export function Parents() {
             )}
           </p>
           <div className="backup-actions">
-            <button className="btn blue small" onClick={saveBackup}>{t('Fortschritt sichern', 'Salva i progressi')}</button>
-            <button className="btn gray small" onClick={() => fileRef.current?.click()}>{t('Sicherung laden', 'Carica un backup')}</button>
+            <button className="btn secondary small" onClick={saveBackup}>{t('Fortschritt sichern', 'Salva i progressi')}</button>
+            <button className="btn quiet small" onClick={() => fileRef.current?.click()}>{t('Sicherung laden', 'Carica un backup')}</button>
             <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => loadBackup(e.target.files?.[0])} />
           </div>
           {backupMsg && <p className={'small-print ' + (backupMsg.ok ? 'good' : 'bad')} role="status">{backupMsg.text}</p>}
@@ -338,13 +338,13 @@ export function Parents() {
         <section className="pcard danger">
           <h3>{t('Zurücksetzen', 'Azzera')}</h3>
           {!confirmReset ? (
-            <button className="btn gray" onClick={() => setConfirmReset(true)}>{t('Fortschritt löschen', 'Cancella i progressi')}</button>
+            <button className="btn quiet" onClick={() => setConfirmReset(true)}>{t('Fortschritt löschen', 'Cancella i progressi')}</button>
           ) : (
             <div className="prow">
               <span>{t('Wirklich alles löschen?', 'Cancellare davvero tutto?')}</span>
               <span className="prow-right">
-                <button className="btn small red" onClick={() => { s.reset(); setConfirmReset(false) }}>{t('Ja, löschen', 'Sì, cancella')}</button>
-                <button className="btn small gray" onClick={() => setConfirmReset(false)}>{t('Abbrechen', 'Annulla')}</button>
+                <button className="btn small danger" onClick={() => { s.reset(); setConfirmReset(false) }}>{t('Ja, löschen', 'Sì, cancella')}</button>
+                <button className="btn small quiet" onClick={() => setConfirmReset(false)}>{t('Abbrechen', 'Annulla')}</button>
               </span>
             </div>
           )}

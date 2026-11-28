@@ -53,11 +53,11 @@ export function RewardsScreen({ result, onNext }: { result: LessonResult; onNext
       })}
       <footer className="lesson-foot">
         {claimable ? (
-          <button className="btn yellow block pulse" onClick={guard(() => setChest(true))}>
+          <button className="btn reward block pulse" onClick={guard(() => setChest(true))}>
             🎁 {t('Belohnung holen', 'Prendi il premio')}
           </button>
         ) : (
-          <button className="btn green block" onClick={guard(onNext)}>
+          <button className="btn primary block" onClick={guard(onNext)}>
             {t('Weiter', 'Avanti')} ➜
           </button>
         )}

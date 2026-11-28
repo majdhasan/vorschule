@@ -122,7 +122,7 @@ export function Path({ onLesson }: Props) {
           <span>
             {member.avatar} {member.name} {t('spielt gerade', 'sta giocando')}
           </span>
-          <button className="btn small white" onClick={() => s.setActiveMember('')}>
+          <button className="btn small quiet" onClick={() => s.setActiveMember('')}>
             {t('Zurück zu', 'Torna a')} {s.childName}
           </button>
         </div>
@@ -222,7 +222,7 @@ export function Path({ onLesson }: Props) {
         const isCurrentUnit = status.currentIndex >= unitStart && status.currentIndex < unitStart + unit.nodes.length
         return (
           <section key={unit.id} className="unit">
-            <div className="unit-head" style={{ background: unitLocked ? 'var(--grey-3)' : unit.color, boxShadow: `0 4px 0 ${unitLocked ? '#857D72' : unit.dark}` }}>
+            <div className="unit-head" style={{ background: unitLocked ? 'var(--grey-3)' : unit.color }}>
               <div className="unit-text">
                 <div className="unit-kicker">
                   {t('Linie', 'Linea')} {ui + 1} · {unitDoneCount}/{unit.nodes.length}
@@ -260,7 +260,7 @@ export function Path({ onLesson }: Props) {
         <h2 className="sheet-h">📝 {t('Berlis Heute-Zettel', 'Il foglietto di Berli')}</h2>
         <QuestList />
         {claimable ? (
-          <button className="btn yellow block pulse" onClick={() => setSheet('claim')}>
+          <button className="btn reward block pulse" onClick={() => setSheet('claim')}>
             🎁 {t('Belohnung holen', 'Prendi il premio')}
           </button>
         ) : (
@@ -352,7 +352,7 @@ function NodeSheet({ sel, status, capped, onClose, onStart }: { sel: Sel | null;
           <button className="btn locked block" disabled>💤 {t("Morgen geht's weiter", 'Si continua domani')}</button>
         ) : (
           <button
-            className="btn white block big"
+            className="btn on-color block big"
             onClick={() => onStart(node.kind === 'review' ? { kind: 'node', nodeId: node.id, gameId: 'review', level } : { kind: 'node', nodeId: node.id, gameId: node.game, level })}
           >
             ▶ {action}

@@ -156,7 +156,7 @@ export function drawHints(ctx: CanvasRenderingContext2D, px: number, strokes: St
     ctx.fill()
     ctx.stroke()
     ctx.fillStyle = '#ffffff'
-    ctx.font = "900 9px Nunito, 'Arial Rounded MT Bold', sans-serif"
+    ctx.font = '700 9px Andika, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(String(num), bx, by + 0.6)

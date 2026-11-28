@@ -66,10 +66,10 @@ export function LessonShell({ progress, hearts, maxHearts = 3, onClose, children
           <Mascot mood="sad" size={88} />
           <h2>{t('Wirklich aufhören?', 'Vuoi smettere?')}</h2>
           <p className="muted">{t('Dann ist diese Lektion weg.', 'Questa lezione andrà persa.')}</p>
-          <button className="btn green block" onClick={() => { stopSpeech(); setAsk(false) }}>
+          <button className="btn primary block" onClick={() => { stopSpeech(); setAsk(false) }}>
             ✅ {t('Weiterlernen', 'Continua')}
           </button>
-          <button className="btn outline-red block" onClick={() => { stopSpeech(); onClose() }}>
+          <button className="btn quiet-danger block" onClick={() => { stopSpeech(); onClose() }}>
             ❌ {t('Aufhören', 'Smetti')}
           </button>
         </div>

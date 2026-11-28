@@ -43,7 +43,7 @@ export function Shop() {
             <b>{t('Sticker-Überraschung', 'Adesivo a sorpresa')}</b>
             <span className="muted">{t('Ein neuer Sticker für dein Album', 'Un nuovo adesivo per il tuo album')}</span>
           </span>
-          <button className="btn blue small" disabled={allStickers} onClick={() => buy('pack', undefined, STICKER_PACK_PRICE, t('Sticker', 'Adesivo'))}>
+          <button className="btn secondary small" disabled={allStickers} onClick={() => buy('pack', undefined, STICKER_PACK_PRICE, t('Sticker', 'Adesivo'))}>
             🌰 {STICKER_PACK_PRICE}
           </button>
         </div>

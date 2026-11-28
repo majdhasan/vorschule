@@ -102,7 +102,7 @@ export function Practice({ onLesson }: Props) {
             {capped ? (
               <button className="btn locked block" disabled>💤 {t("Morgen geht's weiter", 'Si continua domani')}</button>
             ) : (
-              <button className="btn white block big" onClick={() => { setSel(null); onLesson({ kind: 'practice', gameId: sel.id, level, listen }) }}>
+              <button className="btn on-color block big" onClick={() => { setSel(null); onLesson({ kind: 'practice', gameId: sel.id, level, listen }) }}>
                 ▶ {t('Spielen', 'Gioca')}
               </button>
             )}

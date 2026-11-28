@@ -106,7 +106,7 @@ export function EndScreen({ result, levelUpText, playerName, onNext }: Props) {
       {step >= 4 && notes.map((n) => <div key={n} className="end-note">{n}</div>)}
 
       <footer className="lesson-foot">
-        <button className={'btn green block' + (step >= 4 ? ' pulse' : '')} onClick={guard(() => (step >= 4 ? onNext() : setStep(4)))}>
+        <button className={'btn primary block' + (step >= 4 ? ' pulse' : '')} onClick={guard(() => (step >= 4 ? onNext() : setStep(4)))}>
           {t('Weiter', 'Avanti')} ➜
         </button>
       </footer>

@@ -39,7 +39,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
       <p>{t('Ich bin der Berliner Bär und helfe dir, fit für die Schule zu werden.', "Sono l'orso di Berlino e ti aiuto a prepararti per la scuola.")}</p>
       <label className="welcome-label" htmlFor="name">{t('Wie heißt du?', 'Come ti chiami?')}</label>
       <input id="name" className="input big-input" value={name} onChange={(e) => setLocal(e.target.value)} placeholder={t('Dein Name', 'Il tuo nome')} onKeyDown={(e) => e.key === 'Enter' && go()} />
-      <button className={'btn green big welcome-go' + (ok ? ' pulse' : '')} onClick={go} aria-disabled={!ok}>
+      <button className={'btn primary big welcome-go' + (ok ? ' pulse' : '')} onClick={go} aria-disabled={!ok}>
         {t("Los geht's!", 'Si parte!')}
       </button>
     </div>

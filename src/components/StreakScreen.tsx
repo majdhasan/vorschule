@@ -46,7 +46,7 @@ export function StreakScreen({ streak, milestone, lessonDays, doneToday, onNext,
         {t('Berli freut sich über jeden Tag mit dir!', 'Berli è felice di ogni giorno con te!')}
       </p>
       <footer className="lesson-foot">
-        <button className="btn orange block pulse" onClick={guard(onNext)}>
+        <button className="btn primary block pulse" onClick={guard(onNext)}>
           {t('Weiter', 'Avanti')} ➜
         </button>
       </footer>
