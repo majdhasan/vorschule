@@ -6,17 +6,22 @@ import { Mascot } from './Mascot'
 import { Sheet } from './Sheet'
 
 type Props = {
-  progress: number // 0..1
-  hearts?: number // omit to hide hearts
-  maxHearts?: number
+  /** stops reached / stops on this ride */
+  done: number
+  total: number
   onClose: () => void
   children: ReactNode
-  footer?: ReactNode
-  footerTone?: 'neutral' | 'correct' | 'wrong'
+  /** tool buttons along the bottom (tracing) */
+  tools?: ReactNode
+  /** short message next to the round ➜ button */
+  note?: ReactNode
+  onNext?: () => void
+  nextPulse?: boolean
   className?: string
 }
 
-export function LessonShell({ progress, hearts, maxHearts = 3, onClose, children, footer, footerTone = 'neutral', className }: Props) {
+/** A ride: home button + stop track on top, the game in the middle, optional tray at the bottom. */
+export function LessonShell({ done, total, onClose, children, tools, note, onNext, nextPulse, className }: Props) {
   const sound = useStore((s) => s.sound)
   const [ask, setAsk] = useState(false)
   const [noVoice, setNoVoice] = useState(false)
@@ -28,31 +33,18 @@ export function LessonShell({ progress, hearts, maxHearts = 3, onClose, children
   useEffect(() => () => stopSpeech(), [])
 
   const requestClose = () => {
-    if (progress <= 0) return onClose()
+    if (done <= 0) return onClose()
     setAsk(true)
-    speak(t('Willst du wirklich aufhören?', 'Vuoi davvero smettere?'))
+    speak(t('Willst du wirklich aussteigen?', 'Vuoi davvero scendere?'))
   }
 
   return (
     <div className={'lesson ' + (className ?? '')}>
       <header className="lesson-head">
-        <button className="icon-btn close-btn" onClick={requestClose} aria-label={t('Lektion beenden', 'Esci dalla lezione')}>
-          ✕
+        <button className="icon-btn home-btn" onClick={requestClose} aria-label={t('Aussteigen', 'Scendi')}>
+          🏠
         </button>
-        <div className="pbar" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
-          <div className="pbar-fill" style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }}>
-            <div className="pbar-shine" />
-          </div>
-        </div>
-        {hearts !== undefined && (
-          <div className="hearts" aria-label={t(`${hearts} Herzen`, `${hearts} cuori`)}>
-            {Array.from({ length: maxHearts }, (_, i) => (
-              <span key={i} className={'heart' + (i < hearts ? '' : ' lost')}>
-                {i < hearts ? '❤️' : '🖤'}
-              </span>
-            ))}
-          </div>
-        )}
+        <StopTrack done={done} total={total} />
       </header>
       {(!sound || noVoice) && (
         <div className="mute-banner" role="status">
@@ -60,20 +52,52 @@ export function LessonShell({ progress, hearts, maxHearts = 3, onClose, children
         </div>
       )}
       <main className="lesson-body">{children}</main>
-      {footer && <footer className={'lesson-foot tone-' + footerTone}>{footer}</footer>}
+      {(tools || note || onNext) && (
+        <footer className="lesson-tray">
+          <div className="tray-inner">
+            {tools}
+            {note && <div className="tray-note-wrap">{note}</div>}
+            {onNext && (
+              <button className={'next-btn' + (nextPulse ? ' pulse' : '')} onClick={onNext} aria-label={t('Weiter', 'Avanti')}>
+                ➜
+              </button>
+            )}
+          </div>
+        </footer>
+      )}
       <Sheet open={ask} onClose={() => setAsk(false)} light>
         <div className="quit">
-          <Mascot mood="sad" size={88} />
-          <h2>{t('Wirklich aufhören?', 'Vuoi smettere?')}</h2>
-          <p className="muted">{t('Dann ist diese Lektion weg.', 'Questa lezione andrà persa.')}</p>
+          <Mascot mood="think" size={88} />
+          <h2>{t('Wirklich aussteigen?', 'Vuoi scendere?')}</h2>
+          <p className="muted">{t('Dann ist diese Fahrt zu Ende.', 'Allora questo viaggio finisce qui.')}</p>
           <button className="btn primary block" onClick={() => { stopSpeech(); setAsk(false) }}>
-            ✅ {t('Weiterlernen', 'Continua')}
+            🚋 {t('Weiterfahren', 'Continua il viaggio')}
           </button>
           <button className="btn quiet-danger block" onClick={() => { stopSpeech(); onClose() }}>
-            ❌ {t('Aufhören', 'Smetti')}
+            🏠 {t('Aussteigen', 'Scendi')}
           </button>
         </div>
       </Sheet>
+    </div>
+  )
+}
+
+/** The ride's progress: the tram moves along a short line of stops to the flag. */
+export function StopTrack({ done, total }: { done: number; total: number }) {
+  const p = total ? Math.max(0, Math.min(1, done / total)) : 0
+  return (
+    <div className="stop-track" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={t(`Halt ${done} von ${total}`, `Fermata ${done} di ${total}`)}>
+      <span className="st-rail">
+        <span className="st-fill" style={{ width: `${p * 100}%` }} />
+      </span>
+      {total <= 14 &&
+        Array.from({ length: total - 1 }, (_, i) => <i key={i} className={'st-dot' + (i < done ? ' on' : '')} style={{ left: `${((i + 1) / total) * 100}%` }} />)}
+      <span className="st-goal" aria-hidden>
+        🏁
+      </span>
+      <span className="st-tram" style={{ left: `${p * 100}%` }} aria-hidden>
+        🚋
+      </span>
     </div>
   )
 }

@@ -183,7 +183,7 @@ export default function Nachspuren({ level, childName, onFinish, onClose }: Game
 
   const next = (newGood: number) => {
     if (!alive.current) return
-    if (idxRef.current + 1 >= targets.length) onFinish({ correct: newGood, total: targets.length, hearts: 3, maxCombo: 0, missed: [], fixed: [] })
+    if (idxRef.current + 1 >= targets.length) onFinish({ correct: newGood, total: targets.length, maxCombo: 0, missed: [], fixed: [] })
     else setIdx(idxRef.current + 1)
   }
 
@@ -257,7 +257,7 @@ export default function Nachspuren({ level, childName, onFinish, onClose }: Game
   )
 
   return (
-    <LessonShell progress={(idx + (solved ? 1 : 0)) / targets.length} onClose={onClose} footer={footer}>
+    <LessonShell done={idx + (solved ? 1 : 0)} total={targets.length} onClose={onClose} tools={footer}>
       <div className="q">
         <div className="q-head">
           <Mascot mood={solved ? 'happy' : 'normal'} size={56} />

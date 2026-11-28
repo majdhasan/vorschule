@@ -1,11 +1,12 @@
 import { useState, type ComponentType } from 'react'
 import { ChoiceGame, type GameProps, type LessonOutcome, type Round } from '../components/ChoiceGame'
-import { EndScreen } from '../components/EndScreen'
+import { EndScreen, type Ticket } from '../components/EndScreen'
+import { stopTitle } from '../components/stopTitle'
 import { StreakScreen } from '../components/StreakScreen'
 import { RewardsScreen } from '../components/RewardsScreen'
 import { gameById, GAMES } from '../games'
 import type { BuildCtx } from '../games/types'
-import { findNode, lessonsOf, unitById } from '../data/path'
+import { ALL_NODES, findNode, lessonsOf, UNITS, unitById } from '../data/path'
 import { streakInfo, todaysQuests, useStore, type LessonResult, type Src } from '../lib/store'
 import { stopSpeech } from '../lib/speech'
 import { shuffle, todayKey } from '../lib/util'
@@ -52,6 +53,24 @@ function build(launch: Launch, ctx: BuildCtx, mistakes: Src[]): Built {
   return { gameId: g.id, level: launch.level, Component: g.component }
 }
 
+/** What the end-of-ride ticket shows for this launch. */
+function ticketFor(launch: Launch): Ticket {
+  if (launch.kind === 'mistakes') return { emoji: '🎯', title: t('Fehler üben', 'Ripassa gli errori'), color: '#7B5EA7' }
+  if (launch.kind === 'practice') {
+    const g = gameById(launch.gameId)
+    return { emoji: g.emoji, title: t(g.title, g.titleIt), color: '#1F5F99' }
+  }
+  const entry = findNode(launch.nodeId)!
+  const after = ALL_NODES[entry.index + 1]
+  return {
+    ...stopTitle(entry.node),
+    color: entry.unit.color,
+    line: UNITS.indexOf(entry.unit) + 1,
+    stamps: true,
+    nextStop: after && after.unit === entry.unit && after.node.kind !== 'chest' ? stopTitle(after.node).title : undefined,
+  }
+}
+
 export function GameScreen({ launch, onHome }: { launch: Launch; onHome: () => void }) {
   const s = useStore()
   const [built] = useState(() => build(launch, { childName: s.childName }, s.mistakes))
@@ -91,7 +110,7 @@ export function GameScreen({ launch, onHome }: { launch: Launch; onHome: () => v
     const g = GAMES.find((x) => x.id === built.gameId)
     const levelUpText = g && result.levelUp ? `⬆️ ${g.emoji} ${t(g.title, g.titleIt)}: ${t('neue Stufe', 'nuovo livello')} ${'⭐'.repeat(s.games[g.id]?.level ?? 1)}` : undefined
     const member = s.members.find((m) => m.id === s.activeMember)
-    return <EndScreen result={result} levelUpText={levelUpText} playerName={member?.name} onNext={() => afterEnd(result)} />
+    return <EndScreen result={result} ticket={ticketFor(launch)} levelUpText={levelUpText} playerName={member?.name} onNext={() => afterEnd(result)} />
   }
   if (step === 'streak' && result) {
     return (

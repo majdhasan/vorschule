@@ -58,7 +58,7 @@ export default function Memory({ level, onFinish, onClose }: GameProps) {
         // generous: up to 2.5 moves per pair still counts as perfect
         const ratio = Math.min(1, (pairs * 2.5) / totalMoves)
         speak(t('Alle Paare gefunden! Super!', 'Hai trovato tutte le coppie! Bravo!'))
-        later(() => onFinish({ correct: Math.round(ratio * 10), total: 10, hearts: 3, maxCombo: 0, missed: [], fixed: [] }), 1500)
+        later(() => onFinish({ correct: Math.round(ratio * 10), total: 10, maxCombo: 0, missed: [], fixed: [] }), 1500)
       }
     } else {
       setLock(true)
@@ -72,7 +72,7 @@ export default function Memory({ level, onFinish, onClose }: GameProps) {
 
   const matchedPairs = cards.filter((c) => c.matched).length / 2
   return (
-    <LessonShell progress={matchedPairs / pairs} onClose={onClose}>
+    <LessonShell done={matchedPairs} total={pairs} onClose={onClose}>
       <div className="q">
         <div className="q-head">
           <Mascot mood={done ? 'cheer' : 'normal'} size={56} />

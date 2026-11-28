@@ -72,7 +72,6 @@ export const sfx = {
     ])
     buzz([60, 40, 60])
   },
-  heart: () => play([{ f: 520, t: 0, d: 0.25, type: 'sine', v: 0.12, slide: 260 }]),
   combo: () =>
     play([
       { f: 784, t: 0, d: 0.1, type: 'triangle' },
@@ -96,6 +95,14 @@ export const sfx = {
       { f: 1568, t: 0.24, d: 0.5, type: 'sine', v: 0.08 },
     ]),
   count: () => play([{ f: 1200, t: 0, d: 0.03, type: 'triangle', v: 0.05 }]),
+  /** a rubber stamp landing on the ticket */
+  stamp: () => {
+    play([
+      { f: 170, t: 0, d: 0.11, type: 'sine', v: 0.32, slide: 60 },
+      { f: 1400, t: 0, d: 0.025, type: 'square', v: 0.035 },
+    ])
+    buzz(25)
+  },
   streak: () =>
     play([
       { f: 330, t: 0, d: 0.3, type: 'sawtooth', v: 0.04, slide: 660 },

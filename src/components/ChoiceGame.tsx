@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import confetti from 'canvas-confetti'
-import { praise, retry, speak, stopSpeech } from '../lib/speech'
+import { praise, retry, speak, speechEnabled, stopSpeech } from '../lib/speech'
 import { t } from '../lib/i18n'
 import { sfx } from '../lib/sfx'
 import type { Src } from '../lib/store'
@@ -30,7 +30,6 @@ export type Round = {
 export type LessonOutcome = {
   correct: number
   total: number
-  hearts: number
   maxCombo: number
   missed: Src[]
   fixed: Src[]
@@ -45,52 +44,48 @@ export type GameProps = {
 
 type Props = { rounds: Round[]; onFinish: (o: LessonOutcome) => void; onClose: () => void; listenOnly?: boolean }
 
-export const MAX_HEARTS = 3
 /** How many wrong picks on one question before the answer is revealed. */
 const MAX_TRIES = 2
 const COMBO_STEPS = [3, 5, 8]
 
-type Checked = null | 'correct' | 'wrong' | 'reveal'
+type Status = 'ask' | 'correct' | 'reveal'
 
+/** Multiple choice: tapping an option answers it. Right → stamp + praise, then on by itself. */
 export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
   // queue of round indices; a round whose answer had to be revealed comes back once at the end
   const [queue, setQueue] = useState<number[]>(() => rounds.map((_, i) => i))
   const [pos, setPos] = useState(0)
-  const [selected, setSelected] = useState<string | null>(null)
-  const [checked, setChecked] = useState<Checked>(null)
+  const [status, setStatus] = useState<Status>('ask')
   const [wrongKeys, setWrongKeys] = useState<string[]>([])
-  const [hearts, setHearts] = useState(MAX_HEARTS)
+  const [oops, setOops] = useState(false)
   const [firstTryCorrect, setFirstTryCorrect] = useState(0)
   const [finished, setFinished] = useState<number[]>([])
   const [combo, setCombo] = useState(0)
   const [maxCombo, setMaxCombo] = useState(0)
   const [toast, setToast] = useState<number | null>(null)
   const [speakingKey, setSpeakingKey] = useState<string | null>(null)
-  const [nudge, setNudge] = useState(false)
   const missed = useRef<Src[]>([])
   const fixed = useRef<Src[]>([])
   const requeued = useRef(new Set<number>())
   const phase = useRef<'question' | 'options' | 'idle'>('idle')
-  const pending = useRef<Option | null>(null)
-  const nudges = useRef(0)
+  const posRef = useRef(pos)
+  posRef.current = pos
+  const leftPos = useRef(-1) // the round we already moved on from (timer and tap must not both advance)
+  const autoNext = useRef<number | undefined>(undefined)
+  const oopsTimer = useRef<number | undefined>(undefined)
   const roundIdx = queue[pos]
   const round = rounds[roundIdx]
   const isSecondPass = pos >= rounds.length
-  const guard = useTapGuard(`${pos}-${checked}`)
+  const nextGuard = useTapGuard(`${pos}-${status}`)
+  const optGuard = useTapGuard(pos, 400)
 
   const sayOption = (o: Option) => (o.say ? speak(o.say) : Promise.resolve(false))
 
-  /** Question → (optionally) every option → any option tapped meanwhile. */
+  /** Question → (optionally) every option. */
   const runPrompt = async () => {
     phase.current = 'question'
-    pending.current = null
     const ok = await speak(round.say ?? round.prompt)
     if (!ok) return
-    if (pending.current) {
-      phase.current = 'idle'
-      void sayOption(pending.current)
-      return
-    }
     if (round.readOptions) {
       phase.current = 'options'
       for (let i = 0; i < round.options.length; i++) {
@@ -107,10 +102,9 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
   }
 
   useEffect(() => {
-    setSelected(null)
-    setChecked(null)
+    setStatus('ask')
     setWrongKeys([])
-    setNudge(false)
+    setOops(false)
     const tm = setTimeout(runPrompt, 350)
     return () => {
       clearTimeout(tm)
@@ -119,18 +113,13 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pos])
 
-  // A pre-reader may not know the check button: say it after a short idle.
-  useEffect(() => {
-    if (!selected || checked) return
-    const tm = setTimeout(() => {
-      setNudge(true)
-      if (nudges.current < 2) {
-        nudges.current += 1
-        speak(t('Drück unten auf den Haken-Knopf!', 'Premi il pulsante con la spunta qui sotto!'))
-      }
-    }, 3500)
-    return () => clearTimeout(tm)
-  }, [selected, checked])
+  useEffect(
+    () => () => {
+      clearTimeout(autoNext.current)
+      clearTimeout(oopsTimer.current)
+    },
+    [],
+  )
 
   const tapBubble = () => {
     phase.current = 'idle'
@@ -138,28 +127,32 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
     speak(round.say ?? round.prompt)
   }
 
-  const pick = (o: Option) => {
-    if (checked || wrongKeys.includes(o.key)) return
-    sfx.tap()
-    setSelected(o.key)
-    setNudge(false)
-    if (phase.current === 'question') pending.current = o
-    else {
-      phase.current = 'idle'
-      setSpeakingKey(null)
-      void sayOption(o)
-    }
-  }
-
   const finishRound = (idx: number) => setFinished((f) => (f.includes(idx) ? f : [...f, idx]))
 
-  const check = async () => {
-    if (!selected || checked) return
+  const next = () => {
+    if (leftPos.current === pos) return
+    leftPos.current = pos
+    clearTimeout(autoNext.current)
+    stopSpeech()
+    if (pos + 1 >= queue.length) {
+      onFinish({ correct: firstTryCorrect, total: rounds.length, maxCombo, missed: missed.current, fixed: fixed.current })
+    } else {
+      setPos(pos + 1)
+    }
+  }
+  // the auto-advance timer must call the newest `next` (fresh counts), not the one from the tap
+  const nextRef = useRef(next)
+  nextRef.current = next
+
+  const answer = async (o: Option) => {
+    if (status !== 'ask' || wrongKeys.includes(o.key)) return
     stopSpeech()
     phase.current = 'idle'
     setSpeakingKey(null)
-    if (selected === round.answer) {
-      setChecked('correct')
+    const myPos = pos
+    if (o.key === round.answer) {
+      setStatus('correct')
+      setOops(false)
       finishRound(roundIdx)
       sfx.correct()
       confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, scalar: 1, disableForReducedMotion: true })
@@ -173,115 +166,84 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
         if (COMBO_STEPS.includes(c)) {
           setToast(c)
           setTimeout(() => sfx.combo(), 250)
-          setTimeout(() => setToast(null), 1800)
+          setTimeout(() => setToast(null), 2200)
         }
       }
       setCombo(c)
       const ok = await praise(COMBO_STEPS.includes(c) ? c : 0).say()
-      if (ok && round.fact) await speak(round.fact, undefined, { interrupt: false })
+      let spoke = ok
+      if (ok && round.fact) spoke = await speak(round.fact, undefined, { interrupt: false })
+      if (posRef.current !== myPos) return
+      // go on by itself once Berli has finished talking; without a voice only when there is nothing to read
+      const silent = !speechEnabled() || typeof speechSynthesis === 'undefined'
+      if (spoke || (silent && !round.fact)) autoNext.current = window.setTimeout(() => posRef.current === myPos && nextRef.current(), spoke ? 900 : 1500)
       return
     }
     setCombo(0)
     sfx.wrong()
-    const wrongNow = [...wrongKeys, selected]
+    const wrongNow = [...wrongKeys, o.key]
     setWrongKeys(wrongNow)
     if (round.src && !missed.current.includes(round.src)) missed.current.push(round.src)
-    // one heart per question, not per attempt
-    if (wrongKeys.length === 0) setHearts((h) => Math.max(0, h - 1))
     const remaining = round.options.length - wrongNow.length
     const giveUp = wrongNow.length >= MAX_TRIES || remaining <= 1
     if (!giveUp) {
-      setChecked('wrong')
+      setOops(true)
+      clearTimeout(oopsTimer.current)
+      oopsTimer.current = window.setTimeout(() => setOops(false), 2500)
       await retry().say()
       return
     }
-    setChecked('reveal')
+    setOops(false)
+    setStatus('reveal')
     if (!requeued.current.has(roundIdx)) {
       requeued.current.add(roundIdx)
       setQueue((q) => [...q, roundIdx])
     } else {
       finishRound(roundIdx) // second pass: it won't come back again
     }
-    const correct = round.options.find((o) => o.key === round.answer)
+    const correct = round.options.find((x) => x.key === round.answer)
     if (correct?.say) await speak(t(`Richtig wäre: ${correct.say}`, `La risposta giusta è: ${correct.say}`))
     else await speak(t('Schau, das hier ist richtig.', 'Guarda, questa è quella giusta.'))
   }
 
-  const tryAgain = () => {
-    stopSpeech()
-    setSelected(null)
-    setChecked(null)
-    void runPrompt()
-  }
-
-  const next = () => {
-    stopSpeech()
-    if (pos + 1 >= queue.length) {
-      onFinish({ correct: firstTryCorrect, total: rounds.length, hearts, maxCombo, missed: missed.current, fixed: fixed.current })
-    } else {
-      setPos(pos + 1)
-    }
-  }
-
   const cols = round.columns ?? (round.options.length <= 3 ? round.options.length : 2)
-  const correctOpt = useMemo(() => round.options.find((o) => o.key === round.answer), [round])
-  const revealed = checked === 'correct' || checked === 'reveal'
-  const mood: Mood = checked === 'correct' ? (combo >= 3 ? 'cheer' : 'happy') : checked === 'wrong' ? 'sad' : checked === 'reveal' ? 'think' : 'normal'
+  const revealed = status !== 'ask'
+  const mood: Mood = status === 'correct' ? (combo >= 3 ? 'cheer' : 'happy') : status === 'reveal' || oops ? 'think' : 'normal'
 
-  const footer =
-    checked === null ? (
-      <button className={'btn primary block' + (selected && nudge ? ' pulse' : '')} disabled={!selected} onClick={guard(check)}>
-        ✓ {t('Überprüfen', 'Controlla')}
-      </button>
-    ) : checked === 'wrong' ? (
-      <div className="feedback">
-        <div className="feedback-row">
-          <span className="feedback-icon">✗</span>
-          <div className="feedback-text">
-            <div className="feedback-title">{t('Nicht ganz!', 'Non proprio!')}</div>
-            <div className="feedback-sub">{t('Versuch es nochmal!', 'Prova ancora!')}</div>
-          </div>
-        </div>
-        <button className="btn block retry" onClick={guard(tryAgain)}>
-          🔁 {t('Nochmal versuchen', 'Riprova')}
-        </button>
+  const note =
+    status === 'correct' ? (
+      <div className="tray-note good">
+        <b>✓ {t('Richtig!', 'Giusto!')}</b>
+        {round.fact && <span>{round.fact}</span>}
       </div>
-    ) : (
-      <div className="feedback">
-        <div className="feedback-row">
-          <span className="feedback-icon">{checked === 'correct' ? '✓' : '💡'}</span>
-          <div className="feedback-text">
-            <div className="feedback-title">{checked === 'correct' ? t('Richtig!', 'Giusto!') : t('So ist es richtig:', 'Ecco quella giusta:')}</div>
-            {checked === 'reveal' && correctOpt?.say && (
-              <div className="feedback-sub">
-                <b>{correctOpt.say}</b>
-              </div>
-            )}
-            {checked === 'correct' && round.fact && <div className="feedback-sub">{round.fact}</div>}
-          </div>
-        </div>
-        <button className={'btn block ' + (checked === 'correct' ? 'correct' : 'retry')} onClick={guard(next)}>
-          {t('Weiter', 'Avanti')} ➜
-        </button>
+    ) : status === 'reveal' ? (
+      <div className="tray-note look">
+        <b>💡 {t('Das hier ist richtig!', 'Questa è quella giusta!')}</b>
       </div>
-    )
+    ) : oops ? (
+      <div className="tray-note again">
+        <b>🔁 {t('Nochmal versuchen!', 'Riprova!')}</b>
+      </div>
+    ) : undefined
 
   return (
     <LessonShell
-      progress={finished.length / rounds.length}
+      done={finished.length}
+      total={rounds.length}
       onClose={onClose}
-      footer={footer}
-      footerTone={checked === 'reveal' ? 'wrong' : (checked ?? 'neutral')}
+      note={note}
+      onNext={revealed ? nextGuard(next) : undefined}
+      nextPulse={status === 'reveal'}
       className={listenOnly ? 'listen-only' : ''}
     >
       <div className="q" key={pos}>
-        {toast && (
-          <div className="combo-toast" aria-live="polite">
-            🐾 {toast} {t('richtig hintereinander!', 'giuste di fila!')}
-          </div>
-        )}
         <div className="q-head">
           <Mascot mood={mood} size={56} />
+          {toast && (
+            <div className="combo-toast" aria-live="polite">
+              🐾 {toast} {t('hintereinander!', 'di fila!')}
+            </div>
+          )}
           <button className="bubble" onClick={tapBubble} aria-label={t('Nochmal anhören', 'Ascolta di nuovo')}>
             {listenOnly ? (
               <div className="bubble-de">🎧 {t('Hör gut zu!', 'Ascolta bene!')}</div>
@@ -294,17 +256,15 @@ export function ChoiceGame({ rounds, onFinish, onClose, listenOnly }: Props) {
         {round.visual && <div className="visual">{round.visual}</div>}
         <div className="options" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {round.options.map((o) => {
-            const isSel = selected === o.key
             const wasWrong = wrongKeys.includes(o.key)
             const cls =
               'opt' +
               (o.wide ? ' wide' : '') +
-              (checked === null && isSel ? ' selected' : '') +
               (revealed && o.key === round.answer ? ' right' : '') +
               (wasWrong ? ' wrong' : '') +
               (speakingKey === o.key ? ' speaking' : '')
             return (
-              <button key={o.key} className={cls} onClick={() => pick(o)} disabled={checked !== null || wasWrong} aria-label={o.say}>
+              <button key={o.key} className={cls} onClick={optGuard(() => void answer(o))} disabled={revealed || wasWrong} aria-label={o.say}>
                 {o.node}
                 {o.wide && o.say && (
                   <span

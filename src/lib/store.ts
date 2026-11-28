@@ -37,7 +37,6 @@ export type LessonInput = {
   level: number
   correct: number
   total: number
-  hearts: number // hearts left; games without hearts pass 3
   maxCombo: number
   missed: Src[]
   fixed: Src[]
@@ -311,7 +310,7 @@ export const useStore = create<State>()(
         get().rollDay()
         const s = get()
         const acc = p.total ? p.correct / p.total : 0
-        const perfect = p.hearts >= 3 && p.correct === p.total
+        const perfect = p.total > 0 && p.correct === p.total
         const stars = perfect ? 3 : acc >= 0.8 ? 2 : acc >= 0.6 ? 1 : 0
 
         // XP lines
