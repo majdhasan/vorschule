@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import confetti from 'canvas-confetti'
 import { STICKER_SETS, stickerById } from '../data/misc'
 import { speak } from '../lib/speech'
@@ -7,12 +7,14 @@ import { sfx } from '../lib/sfx'
 import type { Reward } from '../lib/store'
 
 /** Two-tap surprise bag: tap to shake, tap again to pop it open and reveal the reward. */
-export function ChestReveal({ open, title, emoji = '🎁', onDone }: { open: () => Reward; title: string; emoji?: string; onDone: () => void }) {
+export function ChestReveal({ open, title, emoji = '🎁', cone, onDone }: { open: () => Reward; title: string; emoji?: ReactNode; cone?: boolean; onDone: () => void }) {
   const [taps, setTaps] = useState(0)
   const [reward, setReward] = useState<Reward | null>(null)
+  // the last line ends with a Schultüte instead of a surprise bag
+  const tapText = cone ? t('Tippe auf die Schultüte!', 'Tocca il cono della scuola!') : t('Tippe auf die Wundertüte!', 'Tocca il sacchetto a sorpresa!')
   useEffect(() => {
-    speak(t('Tippe auf die Wundertüte!', 'Tocca il sacchetto a sorpresa!'))
-  }, [])
+    speak(tapText)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const tap = () => {
     if (reward) return
     if (taps === 0) {
@@ -36,13 +38,13 @@ export function ChestReveal({ open, title, emoji = '🎁', onDone }: { open: () 
     <div className="reveal-overlay">
       <h2 className="reveal-title">{title}</h2>
       {!reward ? (
-        <button className={'reveal-chest' + (taps ? ' shake' : ' wobble')} onClick={tap} aria-label={t('Wundertüte öffnen', 'Apri il sacchetto a sorpresa')}>
+        <button className={'reveal-chest' + (taps ? ' shake' : ' wobble')} onClick={tap} aria-label={cone ? t('Schultüte öffnen', 'Apri il cono della scuola') : t('Wundertüte öffnen', 'Apri il sacchetto a sorpresa')}>
           {emoji}
         </button>
       ) : (
         <RewardList reward={reward} />
       )}
-      <p className="reveal-hint">{reward ? '' : taps ? t('Nochmal tippen!', 'Tocca ancora!') : t('Tippe auf die Wundertüte!', 'Tocca il sacchetto a sorpresa!')}</p>
+      <p className="reveal-hint">{reward ? '' : taps ? t('Nochmal tippen!', 'Tocca ancora!') : tapText}</p>
       {reward && (
         <button className="btn primary block reveal-btn" onClick={onDone}>
           {t('Weiter', 'Avanti')} ➜

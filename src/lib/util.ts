@@ -106,3 +106,9 @@ export function readableDark(hex: string, min = 3.2) {
   }
   return '#' + n
 }
+
+/** Mix a colour with white: amount 0 = unchanged, 1 = white. */
+export function tint(hex: string, amount: number) {
+  const n = hex.replace('#', '')
+  return '#' + [0, 2, 4].map((i) => Math.round(parseInt(n.slice(i, i + 2), 16) + (255 - parseInt(n.slice(i, i + 2), 16)) * amount).toString(16).padStart(2, '0')).join('')
+}

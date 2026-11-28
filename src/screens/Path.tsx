@@ -5,33 +5,35 @@ import { gameById } from '../games'
 import { capReached, nodePlayLevel, pathStatus, streakInfo, todaysQuests, useStore } from '../lib/store'
 import { speak } from '../lib/speech'
 import { t } from '../lib/i18n'
-import { readableDark, todayKey } from '../lib/util'
+import { readableDark, tint, todayKey } from '../lib/util'
 import { Mascot } from '../components/Mascot'
 import { Sheet } from '../components/Sheet'
 import { QuestList } from '../components/Quests'
 import { ChestReveal } from '../components/RewardReveal'
 import { StreakScreen } from '../components/StreakScreen'
+import { LineSign } from '../components/LineSign'
+import { SchoolCone } from '../components/SchoolCone'
+import { Stop, Terminus, type StopState } from '../components/Stop'
+import { StopSheet, type StopSel } from '../components/StopSheet'
 import type { Launch } from './GameScreen'
 
 type Props = { onLesson: (l: Launch) => void }
 
-const OFFSETS = [0, 46, 72, 46, 0, -46, -72, -46]
 const EMPTY = { xp: 0, gems: 0, stickers: [], setsCompleted: [] }
+const LAST_UNIT = UNITS[UNITS.length - 1].id
 
-// Scroll position when a lesson was started; on return we restore it and glide to the new current node.
+// Scroll position when a lesson was started; on return we restore it and glide to the new current stop.
 let savedScroll: number | null = null
-
-type Sel = { node: PathNode; unit: Unit; index: number }
 
 export function Path({ onLesson }: Props) {
   const s = useStore()
   useEffect(() => s.rollDay(), []) // eslint-disable-line react-hooks/exhaustive-deps
   const status = useMemo(() => pathStatus(s.nodes), [s.nodes])
-  const [sel, setSel] = useState<Sel | null>(null)
+  const [sel, setSel] = useState<StopSel | null>(null)
   const [chest, setChest] = useState<string | null>(null)
   const [sheet, setSheet] = useState<null | 'quests' | 'league' | 'streak' | 'claim'>(null)
-  const [jump, setJump] = useState<null | 'up' | 'down'>(null)
-  const currentRef = useRef<HTMLDivElement>(null)
+  const [away, setAway] = useState<null | 'up' | 'down'>(null)
+  const currentRef = useRef<HTMLLIElement>(null)
   const capped = capReached(s)
   const sk = streakInfo(s)
   const quests = todaysQuests(s)
@@ -57,7 +59,7 @@ export function Path({ onLesson }: Props) {
   useEffect(() => {
     const el = currentRef.current
     if (!el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([e]) => setJump(e.isIntersecting ? null : e.boundingClientRect.top < 0 ? 'up' : 'down'), { rootMargin: '-60px 0px -90px 0px' })
+    const io = new IntersectionObserver(([e]) => setAway(e.isIntersecting ? null : e.boundingClientRect.top < 0 ? 'up' : 'down'), { rootMargin: '-80px 0px -100px 0px' })
     io.observe(el)
     return () => io.disconnect()
   }, [status.currentIndex])
@@ -67,15 +69,16 @@ export function Path({ onLesson }: Props) {
     onLesson(l)
   }
 
-  const openNode = (node: PathNode, unit: Unit, index: number) => {
+  const openStop = (node: PathNode, unit: Unit, index: number) => {
     if (!status.isUnlocked(index)) {
-      speak(t('Schaffe zuerst die Lektionen davor!', 'Prima completa le lezioni precedenti!'))
+      speak(t('Erst die Halte davor!', 'Prima le fermate precedenti!'))
       setSel({ node, unit, index })
       return
     }
     if (node.kind === 'chest') {
-      if (status.isDone(node.id)) return void speak(t('Diese Wundertüte hast du schon geöffnet.', 'Hai già aperto questo sacchetto a sorpresa.'))
-      if (s.activeMember) return void speak(t('Die Wundertüte darf nur das Kind öffnen.', 'Solo il bambino può aprire il sacchetto a sorpresa.'))
+      const cone = unit.id === LAST_UNIT
+      if (status.isDone(node.id)) return void speak(cone ? t('Deine Schultüte hast du schon geöffnet.', 'Hai già aperto il tuo cono della scuola.') : t('Diese Wundertüte hast du schon geöffnet.', 'Hai già aperto questo sacchetto a sorpresa.'))
+      if (s.activeMember) return void speak(t('Die Überraschung darf nur das Kind öffnen.', 'Solo il bambino può aprire la sorpresa.'))
       setChest(node.id)
       return
     }
@@ -87,28 +90,31 @@ export function Path({ onLesson }: Props) {
     setSel({ node, unit, index })
   }
 
-  const continueUnit = () => {
-    scrollToCurrent(true)
-    const entry = UNITS.flatMap((u, ui) => u.nodes.map((n, ni) => ({ n, u, i: unitStarts[ui] + ni }))).find((x) => x.i === status.currentIndex)
-    if (entry) setTimeout(() => openNode(entry.n, entry.u, entry.i), 400)
+  /** The big button on the current stop starts right away (no sheet in between). */
+  const startStop = (node: PathNode) => {
+    if (node.kind === 'chest') return
+    const level = nodePlayLevel(node, s.nodes[node.id])
+    start({ kind: 'node', nodeId: node.id, gameId: node.kind === 'review' ? 'review' : node.game, level })
   }
 
   // family trip: everyone's km this week add up (no ranking)
   const board = [{ id: '', name: s.childName, avatar: s.childAvatar, xp: s.childWeekXp }, ...s.members.map((m) => ({ id: m.id, name: m.name, avatar: m.avatar, xp: m.weekXp }))]
   const tripKm = board.reduce((a, b) => a + b.xp, 0)
   const goalPct = Math.min(1, s.daily.xp / s.dailyGoal)
+  const chestCone = chest === `chest-${LAST_UNIT}`
 
   return (
     <div className={'path theme-' + (theme.id || 'standard')}>
-      <header className="topbar-stats">
-        <div className="topbar-inner">
+      <header className="hello">
+        <h1>{s.childName ? t(`Hallo ${s.childName}!`, `Ciao ${s.childName}!`) : t('Hallo!', 'Ciao!')}</h1>
+        <div className="hello-stats">
           <button className={'tstat' + (sk.doneToday ? '' : ' cold')} onClick={() => setSheet('streak')} aria-label={t(`${sk.streak} Tage mit Berli`, `${sk.streak} giorni con Berli`)}>
-            🐾 {sk.streak}
+            <span className="tstat-ic">🐾</span> {sk.streak}
           </button>
           <button className="tstat" onClick={() => speak(t(`Du hast ${s.gems} Kastanien. Im Kiosk kannst du damit Sachen kaufen.`, `Hai ${s.gems} castagne. Al chiosco puoi comprarci delle cose.`))} aria-label={t(`${s.gems} Kastanien`, `${s.gems} castagne`)}>
-            🌰 {s.gems}
+            <span className="tstat-ic">🌰</span> {s.gems}
           </button>
-          <button className="tstat goal" onClick={() => speak(goalPct >= 1 ? t('Tagesziel geschafft!', 'Traguardo di oggi raggiunto!') : t(`Noch ${s.dailyGoal - s.daily.xp} Kilometer bis zum Tagesziel.`, `Ancora ${s.dailyGoal - s.daily.xp} chilometri al traguardo di oggi.`))} aria-label={t('Tagesziel', 'Traguardo di oggi')}>
+          <button className="tstat" onClick={() => speak(goalPct >= 1 ? t('Tagesziel geschafft!', 'Traguardo di oggi raggiunto!') : t(`Noch ${s.dailyGoal - s.daily.xp} Kilometer bis zum Tagesziel.`, `Ancora ${s.dailyGoal - s.daily.xp} chilometri al traguardo di oggi.`))} aria-label={t(`${s.xp} Kilometer, Tagesziel`, `${s.xp} chilometri, traguardo di oggi`)}>
             <span className="goal-ring" style={{ ['--p' as string]: `${goalPct * 360}deg` } as React.CSSProperties}>
               <span>🚋</span>
             </span>
@@ -133,7 +139,7 @@ export function Path({ onLesson }: Props) {
           <Mascot mood="sleep" size={56} />
           <div>
             <b>{t('Berli macht Pause – bis morgen!', 'Berli fa una pausa – a domani!')}</b>
-            <div className="muted">{t(`Heute hast du schon ${s.daily.lessons} Lektionen geschafft. Toll!`, `Oggi hai già fatto ${s.daily.lessons} lezioni. Bravo!`)}</div>
+            <div className="muted">{t(`Heute hast du schon ${s.daily.lessons} Fahrten geschafft. Toll!`, `Oggi hai già fatto ${s.daily.lessons} viaggi. Bravo!`)}</div>
           </div>
         </div>
       )}
@@ -158,103 +164,52 @@ export function Path({ onLesson }: Props) {
 
       {UNITS.map((unit, ui) => {
         const unitStart = unitStarts[ui]
-        const nodesEls = unit.nodes.flatMap((node, ni) => {
-          const index = unitStart + ni
-          const unlocked = status.isUnlocked(index)
-          const done = status.isDone(node.id)
-          const current = index === status.currentIndex
-          const offset = OFFSETS[ni % OFFSETS.length]
-          const prog = s.nodes[node.id]
-          const crowns = prog?.crowns ?? 0
-          const legendary = crowns >= 3
-          const g = node.kind === 'lesson' ? gameById(node.game) : null
-          const label = node.kind === 'chest' ? t('Wundertüte', 'Sorpresa') : node.kind === 'review' ? t('Großes Quiz', 'Grande quiz') : t(g!.title, g!.titleIt)
-          const icon = node.kind === 'chest' ? '🎁' : node.kind === 'review' ? '🌟' : gameById(node.game).emoji
-          const deco = theme.deco.length && Math.abs(offset) >= 46 ? theme.deco[(index * 3) % theme.deco.length] : null
-          const els = [
-            <div
-              key={node.id}
-              ref={current ? currentRef : undefined}
-              className={'node-row' + (current ? ' is-current' : '')}
-              style={{ transform: `translateX(${offset}px)` }}
-            >
-              {current && (
-                <div className="start-bubble" style={{ color: readableDark(unit.color, 4.5) }}>
-                  {capped ? '💤' : node.kind === 'chest' ? t('Öffnen', 'Apri') : t('Los!', 'Via!')}
-                </div>
-              )}
-              <button
-                className={
-                  'node' + (node.kind !== 'lesson' ? ' ' + node.kind : '') + (unlocked ? '' : ' locked') + (done ? ' done' : '') + (current ? ' current' : '') + (legendary ? ' legendary' : '')
-                }
-                style={unlocked ? ({ ['--c' as string]: unit.color, ['--d' as string]: unit.dark } as React.CSSProperties) : undefined}
-                onClick={() => openNode(node, unit, index)}
-                aria-label={`${label}${done ? t(', geschafft', ', fatto') : unlocked ? '' : t(', gesperrt', ', bloccato')}`}
-              >
-                {done && node.kind !== 'chest' && <span className="node-ring" style={{ background: `conic-gradient(var(--yellow) ${((prog?.stars ?? 0) / 3) * 360}deg, var(--line) 0)` }} />}
-                <span className="node-icon">{icon}</span>
-                {done && node.kind !== 'chest' && <span className={'node-badge' + (legendary ? ' gold' : '')} aria-hidden>{'●'.repeat(crowns) + '○'.repeat(Math.max(0, 3 - crowns))}</span>}
-                {done && node.kind === 'chest' && <span className="node-badge">✓</span>}
-              </button>
-              {current && (
-                <div className={'node-mascot' + (offset > 0 ? ' left' : ' right')}>
-                  <Mascot mood={capped ? 'sleep' : 'wave'} size={64} />
-                </div>
-              )}
-              {deco && <span className={'deco ' + (offset > 0 ? 'left' : 'right')}>{deco}</span>}
-              <div className={'node-label' + (unlocked ? ' on' : '')}>{label}</div>
-            </div>,
-          ]
-          if (ni < unit.nodes.length - 1) {
-            const nextOffset = OFFSETS[(ni + 1) % OFFSETS.length]
-            els.push(
-              <div key={node.id + '-trail'} className={'trail' + (done ? ' done' : '')} style={{ ['--c' as string]: unit.color } as React.CSSProperties} aria-hidden>
-                {[0.25, 0.5, 0.75].map((t) => (
-                  <i key={t} style={{ transform: `translateX(${offset + (nextOffset - offset) * t}px)` }} />
-                ))}
-              </div>,
-            )
-          }
-          return els
-        })
-        const unitDoneCount = unit.nodes.filter((n) => status.isDone(n.id)).length
-        const unitLocked = !status.isUnlocked(unitStart)
-        const isCurrentUnit = status.currentIndex >= unitStart && status.currentIndex < unitStart + unit.nodes.length
+        const last = unit.id === LAST_UNIT
+        const doneCount = unit.nodes.filter((n) => status.isDone(n.id)).length
+        const vars = { ['--c' as string]: unit.color, ['--t' as string]: tint(unit.color, 0.86), ['--sign' as string]: readableDark(unit.color, 4.5) } as React.CSSProperties
         return (
-          <section key={unit.id} className="unit">
-            <div className="unit-head" style={{ background: unitLocked ? 'var(--grey-3)' : unit.color }}>
-              <div className="unit-text">
-                <div className="unit-kicker">
-                  {t('Linie', 'Linea')} {ui + 1} · {unitDoneCount}/{unit.nodes.length}
-                  {unitDoneCount === unit.nodes.length ? ' ✓' : ''}
-                </div>
-                <div className="unit-title">{t(unit.title, unit.titleIt)}</div>
-              </div>
-              {isCurrentUnit && !capped ? (
-                <button className="unit-go" onClick={continueUnit} style={{ color: readableDark(unit.color, 4.5) }}>
-                  {t('Weiter', 'Avanti')} ➜
-                </button>
-              ) : (
-                <span className="unit-emoji">{unit.emoji}</span>
-              )}
-            </div>
-            <div className="nodes">{nodesEls}</div>
+          <section key={unit.id} className="line" style={vars}>
+            <LineSign unit={unit} number={ui + 1} done={doneCount} total={unit.nodes.length} reached={status.isUnlocked(unitStart)} />
+            <ol className="track">
+              {unit.nodes.map((node, ni) => {
+                const index = unitStart + ni
+                const current = index === status.currentIndex
+                const state: StopState = status.isDone(node.id) ? 'done' : current ? 'current' : 'locked'
+                const ref = current ? currentRef : undefined
+                if (node.kind === 'chest') return <Terminus key={node.id} ref={ref} unit={unit} last={last} state={state} onOpen={() => openStop(node, unit, index)} />
+                const deco = theme.deco.length && !current && index % 2 === 0 ? theme.deco[(index * 3) % theme.deco.length] : null
+                return (
+                  <Stop
+                    key={node.id}
+                    ref={ref}
+                    node={node}
+                    unit={unit}
+                    state={state}
+                    crowns={s.nodes[node.id]?.crowns ?? 0}
+                    capped={capped}
+                    deco={deco}
+                    onOpen={() => openStop(node, unit, index)}
+                    onStart={() => startStop(node)}
+                  />
+                )
+              })}
+            </ol>
           </section>
         )
       })}
 
       <div className="path-end">
         <Mascot mood="happy" size={80} />
-        <p>{t('Mehr Lektionen kommen bald!', 'Presto arriveranno altre lezioni!')}</p>
+        <p>{t('Bald fahren neue Linien!', 'Presto partiranno nuove linee!')}</p>
       </div>
 
-      {jump && (
-        <button className={'jump-btn ' + jump} onClick={() => scrollToCurrent(true)} aria-label={t('Zur aktuellen Lektion', 'Vai alla lezione attuale')}>
-          {jump === 'up' ? '⬆' : '⬇'}
+      {away && (
+        <button className={'ride-on ' + away} onClick={() => scrollToCurrent(true)}>
+          🚋 {t('Weiterfahren', 'Continua il viaggio')} {away === 'up' ? '⬆' : '⬇'}
         </button>
       )}
 
-      <NodeSheet sel={sel} status={status} capped={capped} onClose={() => setSel(null)} onStart={(l) => { setSel(null); start(l) }} />
+      <StopSheet sel={sel} status={status} capped={capped} onClose={() => setSel(null)} onStart={(l) => { setSel(null); start(l) }} />
 
       <Sheet open={sheet === 'quests'} onClose={() => setSheet(null)} light>
         <h2 className="sheet-h">📝 {t('Berlis Heute-Zettel', 'Il foglietto di Berli')}</h2>
@@ -295,70 +250,15 @@ export function Path({ onLesson }: Props) {
       )}
       {chest && (
         <div className="overlay-screen">
-          <ChestReveal title={t('Eine Wundertüte!', 'Un sacchetto a sorpresa!')} open={() => s.openChest(chest)} onDone={() => setChest(null)} />
+          <ChestReveal
+            title={chestCone ? t('Du bist an der Schule! Deine Schultüte!', 'Eccoti a scuola! Il tuo cono della scuola!') : t('Eine Wundertüte!', 'Un sacchetto a sorpresa!')}
+            emoji={chestCone ? <SchoolCone size={140} /> : '🎁'}
+            cone={chestCone}
+            open={() => s.openChest(chest)}
+            onDone={() => setChest(null)}
+          />
         </div>
       )}
     </div>
-  )
-}
-
-function NodeSheet({ sel, status, capped, onClose, onStart }: { sel: Sel | null; status: ReturnType<typeof pathStatus>; capped: boolean; onClose: () => void; onStart: (l: Launch) => void }) {
-  const s = useStore()
-  if (!sel) return null
-  const unlocked = status.isUnlocked(sel.index)
-  const node = sel.node
-  const color = unlocked ? sel.unit.color : '#857D72'
-  if (node.kind === 'chest') {
-    return (
-      <Sheet open onClose={onClose} color={color}>
-        <div className="node-sheet">
-          <div className="node-sheet-title">🎁 {t('Wundertüte', 'Sacchetto a sorpresa')}</div>
-          <div className="node-sheet-sub">{t('Schaffe alle Lektionen und das große Quiz dieser Linie, dann darfst du sie öffnen!', 'Completa tutte le lezioni e il grande quiz di questa linea, poi potrai aprirlo!')}</div>
-          <button className="btn locked block" disabled>🔒 {t('Noch gesperrt', 'Ancora bloccato')}</button>
-        </div>
-      </Sheet>
-    )
-  }
-  const prog = s.nodes[node.id]
-  const level = nodePlayLevel(node, prog)
-  const crowns = prog?.crowns ?? 0
-  const g = node.kind === 'lesson' ? gameById(node.game) : null
-  const title = g ? `${g.emoji} ${t(g.title, g.titleIt)}` : `🌟 ${t('Großes Quiz', 'Il grande quiz')}`
-  const action = !prog?.done
-    ? node.kind === 'review' ? t('Quiz starten', 'Inizia il quiz') : t('Einsteigen!', 'Saliamo!')
-    : crowns < 3
-      ? t(`Stempel ${crowns + 1} holen`, `Prendi il timbro ${crowns + 1}`)
-      : t('Nochmal fahren', 'Rifai il giro')
-  return (
-    <Sheet open onClose={onClose} color={color}>
-      <div className="node-sheet">
-        <div className="node-sheet-title">
-          {title} <span className="lvl">{'⭐'.repeat(level)}</span>
-        </div>
-        {node.kind === 'review' && <div className="node-sheet-sub">{t('Alle Spiele dieser Linie gemischt. Schaffst du das Quiz, geht die Wundertüte auf!', 'Tutti i giochi di questa linea mescolati. Se superi il quiz, il sacchetto a sorpresa si apre!')}</div>}
-        {prog?.done && (
-          <div className="crowns-row" aria-label={t(`${crowns} von 3 Stempeln`, `${crowns} timbri su 3`)}>
-            {[1, 2, 3].map((i) => (
-              <span key={i} className={'crown stamp' + (i <= crowns ? ' on' : '')}>
-                ✓
-              </span>
-            ))}
-            {crowns >= 3 && <span className="legend-tag">⭐ {t('Profi!', 'Campione!')}</span>}
-          </div>
-        )}
-        {!unlocked ? (
-          <button className="btn locked block" disabled>🔒 {t('Noch gesperrt', 'Ancora bloccato')}</button>
-        ) : capped ? (
-          <button className="btn locked block" disabled>💤 {t("Morgen geht's weiter", 'Si continua domani')}</button>
-        ) : (
-          <button
-            className="btn on-color block big"
-            onClick={() => onStart(node.kind === 'review' ? { kind: 'node', nodeId: node.id, gameId: 'review', level } : { kind: 'node', nodeId: node.id, gameId: node.game, level })}
-          >
-            ▶ {action}
-          </button>
-        )}
-      </div>
-    </Sheet>
   )
 }
