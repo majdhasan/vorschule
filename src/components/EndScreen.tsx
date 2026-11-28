@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { speak } from '../lib/speech'
-import { t, tr } from '../lib/i18n'
+import { daysText, t, tr } from '../lib/i18n'
 import { sfx } from '../lib/sfx'
 import { tint } from '../lib/util'
-import type { LessonResult } from '../lib/store'
+import { useStore, type LessonResult } from '../lib/store'
 import { useTapGuard } from '../hooks/useTapGuard'
 import { Mascot } from './Mascot'
 import { Stamps } from './Stamps'
+import { WeekCard } from './WeekCard'
 
 /** What the ticket shows: the stop (or game) just ridden. */
 export type Ticket = { emoji: string; title: string; color: string; line?: number; stamps?: boolean; nextStop?: string }
@@ -27,6 +28,8 @@ export function EndScreen({ result, ticket, levelUpText, playerName, onNext }: P
   const newStamp = result.nodeDone || result.crownUp
   const stampsBefore = Math.max(0, result.crowns - (newStamp ? 1 : 0))
   const showStamps = !!ticket.stamps && !result.adult
+  const lessonDays = useStore((s) => s.lessonDays)
+  const showWeek = result.newDay && !result.adult
 
   useEffect(() => {
     sfx.complete()
@@ -49,6 +52,12 @@ export function EndScreen({ result, ticket, levelUpText, playerName, onNext }: P
       if (showStamps && newStamp) later(() => sfx.stamp(), 120)
       later(() => setStep(4), showStamps && newStamp ? 650 : 200)
     }
+    if (step === 4 && showWeek) {
+      // first ride today: today's paw lands on the week card
+      later(() => sfx.stamp(), 250)
+      const n = result.daysPlayed
+      void speak(n === 1 ? t('Deine erste Pfote auf der Wochenkarte!', 'La tua prima zampa sulla settimana!') : t(`Pfote drauf! Schon ${daysText(n)}.`, `Zampa! Già ${daysText(n)}.`), undefined, { interrupt: false })
+    }
     return () => ts.forEach(clearTimeout)
   }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -59,6 +68,7 @@ export function EndScreen({ result, ticket, levelUpText, playerName, onNext }: P
   if (result.legendary) notes.push(t('⭐ Profi! Alle drei Stempel!', '⭐ Campione! Tutti e tre i timbri!'))
   else if (result.crownUp) notes.push(t(`🎫 Stempel ${result.crowns} geschafft!`, `🎫 Timbro ${result.crowns} conquistato!`))
   if (result.levelUp && levelUpText) notes.push(levelUpText)
+  if (result.milestone) notes.push(t(`🎉 ${daysText(result.milestone)}! +10 🌰 und ein Sticker`, `🎉 ${daysText(result.milestone)}! +10 🌰 e un adesivo`))
   if (result.goalReached) notes.push(t('🎯 Tagesziel erreicht!', '🎯 Obiettivo del giorno raggiunto!'))
   if (perfect && !result.adult) notes.push(t('✨ Alles beim ersten Mal richtig!', '✨ Tutto giusto al primo colpo!'))
 
@@ -66,7 +76,7 @@ export function EndScreen({ result, ticket, levelUpText, playerName, onNext }: P
   return (
     <div className="end">
       <div className="end-top">
-        <Mascot mood={stars >= 1 ? 'cheer' : 'think'} size={96} />
+        <Mascot mood={stars >= 1 ? 'cheer' : 'think'} size={showWeek ? 64 : 96} />
         <h1 className="end-title">{perfect ? t('Perfekt!', 'Perfetto!') : stars >= 1 ? t('Gut gefahren!', 'Bel viaggio!') : t('Gut gekämpft!', 'Ben fatto!')}</h1>
       </div>
 
@@ -100,6 +110,8 @@ export function EndScreen({ result, ticket, levelUpText, playerName, onNext }: P
           {result.gems > 0 && <span className={'xp-chip gem' + (step >= 4 ? ' in' : '')}>🌰 +{result.gems}</span>}
         </div>
       </div>
+
+      {showWeek && step >= 1 && <WeekCard lessonDays={lessonDays} days={step >= 4 ? result.daysPlayed : result.daysPlayed - 1} holdToday={step < 4} landToday={step >= 4} />}
 
       {step >= 4 && (
         <div className="end-notes">

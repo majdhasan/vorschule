@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import { ALL_NODES, UNITS, type PathNode } from '../data/path'
 import { emptyDaily, questProgress, questsFor, QUEST_REWARD_GEMS, type Daily } from '../data/quests'
 import { ACHIEVEMENTS, MEDAL_GEMS, tierOf, type AchStats } from '../data/achievements'
-import { FREEZE_PRICE, MAX_FREEZES, OUTFITS, SET_BONUS_GEMS, STICKER_PACK_PRICE, STICKER_SETS, STICKERS, THEMES } from '../data/misc'
+import { FREEZE_PRICE, OUTFITS, SET_BONUS_GEMS, STICKER_PACK_PRICE, STICKER_SETS, STICKERS, THEMES } from '../data/misc'
 import { addDays, daysBetween, todayKey, weekKey } from './util'
 import { t, type Lang } from './i18n'
 
@@ -24,11 +24,12 @@ export type Member = { id: string; name: string; avatar: string; weekXp: number 
 export const XP_PER_STICKER = 80
 export const CHEST_XP = 20
 export const CHEST_GEMS = 10
-export const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100]
+/** days with Berli that bring a sticker and chestnuts (counted in total, never lost) */
+export const DAY_MILESTONES = [3, 7, 14, 30, 50, 100]
 
 /** localStorage key and schema version of the saved progress (also used by backup/restore). */
 export const STORE_KEY = 'berli-vorschule-v1'
-export const STORE_VERSION = 4
+export const STORE_VERSION = 5
 
 export type LessonInput = {
   kind: 'node' | 'practice' | 'mistakes'
@@ -57,9 +58,9 @@ export type LessonResult = {
   unitPassed: boolean
   levelUp: boolean
   goalReached: boolean
-  streakExtended: boolean
-  streak: number
-  streakSaved: boolean
+  /** first ride of the day: today's paw goes on the week card */
+  newDay: boolean
+  daysPlayed: number
   milestone: number
   newStickers: string[]
   setsCompleted: string[]
@@ -93,11 +94,10 @@ type Data = {
   outfitsOwned: string[]
   theme: string
   themesOwned: string[]
-  streak: number
-  bestStreak: number
+  /** days on which the child rode at least once, in total (never goes down) */
+  daysPlayed: number
   lastLessonDay: string
   lessonDays: string[]
-  freezes: number
   daily: Daily
   questClaimDay: string
   xpByDay: Record<string, number>
@@ -109,7 +109,8 @@ type Data = {
   activeMember: string // '' = the child
   weekKey: string
   childWeekXp: number
-  lastWeek: { name: string; avatar: string; xp: number } | null
+  /** the family's km of last week, for the family trip */
+  lastWeekTotal: number
 }
 
 export type State = Data & {
@@ -125,7 +126,7 @@ export type State = Data & {
   recordLesson: (p: LessonInput) => LessonResult
   openChest: (nodeId: string) => Reward
   claimQuests: () => Reward | null
-  buy: (kind: 'pack' | 'freeze' | 'outfit' | 'theme', id?: string) => { ok: boolean; sticker?: string }
+  buy: (kind: 'pack' | 'outfit' | 'theme', id?: string) => { ok: boolean; sticker?: string }
   setOutfit: (id: string) => void
   setTheme: (id: string) => void
   addMember: (name: string, avatar: string) => void
@@ -158,11 +159,9 @@ const initial: Data = {
   outfitsOwned: [''],
   theme: '',
   themesOwned: [''],
-  streak: 0,
-  bestStreak: 0,
+  daysPlayed: 0,
   lastLessonDay: '',
   lessonDays: [],
-  freezes: 1,
   daily: emptyDaily(),
   questClaimDay: '',
   xpByDay: {},
@@ -174,7 +173,7 @@ const initial: Data = {
   activeMember: '',
   weekKey: '',
   childWeekXp: 0,
-  lastWeek: null,
+  lastWeekTotal: 0,
 }
 
 // ---------- pure helpers ----------
@@ -222,7 +221,7 @@ export function achStats(s: Data): AchStats {
   const prog = Object.values(s.nodes)
   return {
     xp: s.xp,
-    bestStreak: s.bestStreak,
+    daysPlayed: s.daysPlayed,
     perfectTotal: s.perfectTotal,
     lessonsTotal: s.lessonsTotal,
     crowns: prog.reduce((a, n) => a + (n.crowns ?? 0), 0),
@@ -257,12 +256,9 @@ export function nodePlayLevel(node: PathNode, prog?: NodeProgress) {
   return Math.min(3, node.level + Math.max(0, prog.crowns))
 }
 
-export function streakInfo(s: Pick<Data, 'streak' | 'lastLessonDay' | 'freezes'>) {
-  const gap = daysBetween(s.lastLessonDay, todayKey())
-  if (gap === 0) return { streak: s.streak, doneToday: true, alive: true, atRisk: false }
-  if (gap === 1) return { streak: s.streak, doneToday: false, alive: true, atRisk: true }
-  if (gap - 1 <= s.freezes) return { streak: s.streak, doneToday: false, alive: true, atRisk: true }
-  return { streak: 0, doneToday: false, alive: false, atRisk: false }
+/** Days with Berli: a running total, plus whether today already has its paw. */
+export function daysInfo(s: Pick<Data, 'daysPlayed' | 'lastLessonDay'>) {
+  return { days: s.daysPlayed, doneToday: s.lastLessonDay === todayKey() }
 }
 
 export function todaysQuests(s: Pick<Data, 'daily' | 'dailyGoal'>) {
@@ -295,13 +291,10 @@ export const useStore = create<State>()(
         if (s.daily.day !== today) patch.daily = emptyDaily(today)
         const wk = weekKey()
         if (s.weekKey !== wk) {
-          const board = [{ name: s.childName, avatar: s.childAvatar, xp: s.childWeekXp }, ...s.members.map((m) => ({ name: m.name, avatar: m.avatar, xp: m.weekXp }))]
-          const top = board.sort((a, b) => b.xp - a.xp)[0]
-          patch.lastWeek = s.weekKey && top && top.xp > 0 ? top : null
+          patch.lastWeekTotal = s.weekKey ? s.childWeekXp + s.members.reduce((a, m) => a + m.weekXp, 0) : 0
           patch.weekKey = wk
           patch.childWeekXp = 0
           patch.members = s.members.map((m) => ({ ...m, weekXp: 0 }))
-          if (s.weekKey) patch.freezes = Math.min(MAX_FREEZES, s.freezes + 1) // one free streak protection per week
         }
         if (Object.keys(patch).length) set(patch)
       },
@@ -360,7 +353,7 @@ export const useStore = create<State>()(
           set({ members: s.members.map((m) => (m.id === s.activeMember ? { ...m, weekXp: m.weekXp + xp } : m)) })
           return {
             xp, lines, gems: 0, stars, acc, perfect, nodeDone: false, crowns: 0, crownUp: false, legendary: false, unitPassed: false, levelUp: false,
-            goalReached: false, streakExtended: false, streak: s.streak, streakSaved: false, milestone: 0, newStickers: [], setsCompleted: [], newMedals: [],
+            goalReached: false, newDay: false, daysPlayed: s.daysPlayed, milestone: 0, newStickers: [], setsCompleted: [], newMedals: [],
             questsBefore: 0, questsAfter: 0, adult: true,
           }
         }
@@ -389,20 +382,11 @@ export const useStore = create<State>()(
           games[p.gameId] = g
         }
 
-        // streak
+        // days with Berli: +1 on the first ride of a day, nothing is ever lost
         const today = todayKey()
-        const gap = daysBetween(s.lastLessonDay, today)
-        let streak = s.streak
-        let freezes = s.freezes
-        let streakSaved = false
-        const streakExtended = gap !== 0
-        if (gap === 1) streak += 1
-        else if (gap > 1 && gap - 1 <= freezes) {
-          streak += 1
-          freezes -= gap - 1
-          streakSaved = true
-        } else if (gap !== 0) streak = 1
-        const milestone = streakExtended && STREAK_MILESTONES.includes(streak) ? streak : 0
+        const newDay = s.lastLessonDay !== today
+        const daysPlayed = s.daysPlayed + (newDay ? 1 : 0)
+        const milestone = newDay && DAY_MILESTONES.includes(daysPlayed) ? daysPlayed : 0
 
         // mistakes
         let mistakes = s.mistakes.filter((m) => !p.fixed.some((f) => sameSrc(f, m)))
@@ -422,8 +406,8 @@ export const useStore = create<State>()(
 
         let gems = 1 + (perfect ? 1 : 0) + (unitPassed ? 5 : 0) + (crownUp ? 2 : 0) + (legendary ? 5 : 0) + (milestone ? 10 : 0)
         const base: Data = {
-          ...s, nodes, games, mistakes, daily, streak, freezes, bestStreak: Math.max(s.bestStreak, streak), lastLessonDay: today,
-          lessonDays: streakExtended ? [...s.lessonDays, today].slice(-60) : s.lessonDays,
+          ...s, nodes, games, mistakes, daily, daysPlayed, lastLessonDay: today,
+          lessonDays: newDay ? [...s.lessonDays, today].slice(-60) : s.lessonDays,
           perfectTotal: s.perfectTotal + (perfect ? 1 : 0), lessonsTotal: s.lessonsTotal + 1,
         }
         const { patch, newStickers, setsCompleted } = gain(base, { xp, gems, stickers: milestone ? 1 : 0 })
@@ -437,7 +421,7 @@ export const useStore = create<State>()(
         set(after)
         return {
           xp, lines, gems, stars, acc, perfect, nodeDone, crowns, crownUp, legendary, unitPassed, levelUp, goalReached,
-          streakExtended, streak, streakSaved, milestone, newStickers, setsCompleted, newMedals: md.fresh, questsBefore, questsAfter, adult: false,
+          newDay, daysPlayed, milestone, newStickers, setsCompleted, newMedals: md.fresh, questsBefore, questsAfter, adult: false,
         }
       },
 
@@ -471,11 +455,6 @@ export const useStore = create<State>()(
           if (!newStickers.length) return { ok: false }
           set({ ...patch, daily: s.daily, xpByDay: s.xpByDay, childWeekXp: s.childWeekXp })
           return { ok: true, sticker: newStickers[0] }
-        }
-        if (kind === 'freeze') {
-          if (s.gems < FREEZE_PRICE || s.freezes >= MAX_FREEZES) return { ok: false }
-          set({ gems: s.gems - FREEZE_PRICE, freezes: s.freezes + 1 })
-          return { ok: true }
         }
         if (kind === 'outfit') {
           const o = OUTFITS.find((x) => x.id === id)
@@ -532,8 +511,6 @@ export const useStore = create<State>()(
           games,
           daily: (p.daily as Daily) ?? daily,
           lastLessonDay: (p.lastLessonDay as string) ?? (openedOnly ? addDays(today, -1) : lastDay),
-          streak,
-          bestStreak: (p.bestStreak as number) ?? streak,
           lessonsTotal: (p.lessonsTotal as number) ?? Object.values(games).reduce((a, g) => a + g.plays, 0),
           lessonDays: (p.lessonDays as string[]) ?? (openedOnly ? (streak > 0 ? [addDays(today, -1)] : []) : lastDay ? [lastDay] : []),
           weekKey: (p.weekKey as string) ?? weekKey(),
@@ -541,6 +518,23 @@ export const useStore = create<State>()(
           lang: p.lang === 'it' ? 'it' : 'de',
         }
         delete (migrated as Partial<Data> & { bilingual?: boolean }).bilingual
+        // v5: no streak that can break, no streak protection, no weekly winner
+        if (version < 5) {
+          try {
+            localStorage.setItem(`berli-vorschule-backup-v${version}`, JSON.stringify({ state: persisted, version }))
+          } catch {
+            /* storage full or blocked – the migration below still keeps everything that matters */
+          }
+          const bestStreak = typeof p.bestStreak === 'number' ? p.bestStreak : streak
+          migrated.daysPlayed = Math.max(typeof p.daysPlayed === 'number' ? p.daysPlayed : 0, migrated.lessonDays.length, bestStreak, streak) // never below what the child saw
+          migrated.gems += Math.max(0, typeof p.freezes === 'number' ? p.freezes : 0) * FREEZE_PRICE // streak protection is gone: refund at shop price
+          migrated.lastWeekTotal = 0
+          const old = migrated as Partial<Data> & { streak?: unknown; bestStreak?: unknown; freezes?: unknown; lastWeek?: unknown }
+          delete old.streak
+          delete old.bestStreak
+          delete old.freezes
+          delete old.lastWeek
+        }
         return migrated as State
       },
     },

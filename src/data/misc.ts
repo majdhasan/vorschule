@@ -111,7 +111,18 @@ export const THEMES = [
   { id: 'weltall', de: 'Weltall', it: 'Spazio', emoji: '🪐', deco: ['⭐', '🪐', '🌙', '✨', '☄️'], price: 40 },
 ]
 export const STICKER_PACK_PRICE = 15
+/** Family trip: where this week's shared km get the family to (starts again every Monday). */
+export const TRIP_STOPS = [
+  { km: 40, de: 'Tierpark', it: 'Tierpark', emoji: '🦒' },
+  { km: 100, de: 'Potsdam', it: 'Potsdam', emoji: '🏰' },
+  { km: 200, de: 'Ostsee', it: 'Mar Baltico', emoji: '🏖️' },
+]
+/** the destinations reached so far and the next one */
+export function tripStop(km: number) {
+  return { reached: TRIP_STOPS.filter((x) => km >= x.km), next: TRIP_STOPS.find((x) => km < x.km) }
+}
+
+/** only used to refund streak protection bought before store v5 */
 export const FREEZE_PRICE = 20
-export const MAX_FREEZES = 2
 
 export const AVATARS = ['🧒', '👦', '👧', '👩', '👨', '👵', '👴', '🧑', '🦸', '🧙']

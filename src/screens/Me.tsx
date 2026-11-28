@@ -23,7 +23,7 @@ export function Me() {
           <h1>{s.childName}</h1>
           <div className="profile-stats">
             <span>🚋 {s.xp} km</span>
-            <span>🐾 {t('Rekord', 'Record')} {s.bestStreak}</span>
+            <span>🐾 {count(s.daysPlayed, ['ein Tag', 'un giorno'], ['Tage', 'giorni'])}</span>
             <span>🎫 {st.crowns}</span>
             <span>📚 {s.lessonsTotal}</span>
           </div>

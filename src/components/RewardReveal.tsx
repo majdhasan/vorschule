@@ -5,9 +5,10 @@ import { speak } from '../lib/speech'
 import { t } from '../lib/i18n'
 import { sfx } from '../lib/sfx'
 import type { Reward } from '../lib/store'
+import { PaperBag } from './PaperBag'
 
 /** Two-tap surprise bag: tap to shake, tap again to pop it open and reveal the reward. */
-export function ChestReveal({ open, title, emoji = '🎁', cone, onDone }: { open: () => Reward; title: string; emoji?: ReactNode; cone?: boolean; onDone: () => void }) {
+export function ChestReveal({ open, title, emoji = <PaperBag size={140} />, cone, onDone }: { open: () => Reward; title: string; emoji?: ReactNode; cone?: boolean; onDone: () => void }) {
   const [taps, setTaps] = useState(0)
   const [reward, setReward] = useState<Reward | null>(null)
   // the last line ends with a Schultüte instead of a surprise bag

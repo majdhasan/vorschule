@@ -1,6 +1,6 @@
 export type AchStats = {
   xp: number
-  bestStreak: number
+  daysPlayed: number
   perfectTotal: number
   lessonsTotal: number
   crowns: number
@@ -14,7 +14,7 @@ export type Achievement = { id: string; emoji: string; de: string; it: string; t
 
 export const ACHIEVEMENTS: Achievement[] = [
   { id: 'xp', emoji: '🚋', de: 'Vielfahrer', it: 'Grande viaggiatore', tiers: [100, 500, 1500], value: (s) => s.xp, unit: 'km', unitIt: 'km', one: ['ein Kilometer', 'un chilometro'] },
-  { id: 'streak', emoji: '🐾', de: 'Stammgast', it: 'Ospite fisso', tiers: [3, 7, 30], value: (s) => s.bestStreak, unit: 'Tage', unitIt: 'giorni', one: ['ein Tag', 'un giorno'] },
+  { id: 'streak', emoji: '🐾', de: 'Stammgast', it: 'Ospite fisso', tiers: [3, 7, 30], value: (s) => s.daysPlayed, unit: 'Tage', unitIt: 'giorni', one: ['ein Tag', 'un giorno'] },
   { id: 'perfect', emoji: '💯', de: 'Perfektionist', it: 'Perfezionista', tiers: [1, 10, 25], value: (s) => s.perfectTotal, unit: 'perfekte Lektionen', unitIt: 'lezioni perfette', one: ['eine perfekte Lektion', 'una lezione perfetta'] },
   { id: 'lessons', emoji: '📚', de: 'Fleißig', it: 'Diligente', tiers: [10, 50, 150], value: (s) => s.lessonsTotal, unit: 'Lektionen', unitIt: 'lezioni', one: ['eine Lektion', 'una lezione'] },
   { id: 'crowns', emoji: '🎫', de: 'Stempelsammler', it: 'Collezionista di timbri', tiers: [5, 20, 60], value: (s) => s.crowns, unit: 'Stempel', unitIt: 'timbri', one: ['ein Stempel', 'un timbro'] },

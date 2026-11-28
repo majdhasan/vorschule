@@ -3,6 +3,7 @@ import type { PathNode, Unit } from '../data/path'
 import { t } from '../lib/i18n'
 import { stopTitle } from './stopTitle'
 import { Mascot } from './Mascot'
+import { PaperBag } from './PaperBag'
 import { SchoolCone } from './SchoolCone'
 import { Stamps } from './Stamps'
 
@@ -68,7 +69,7 @@ export function Stop({ node, unit, state, crowns, capped, deco, onOpen, onStart,
 }
 
 export function BagArt({ last, size = 40 }: { last: boolean; size?: number }) {
-  return last ? <SchoolCone size={size} /> : <>🎁</>
+  return last ? <SchoolCone size={size} /> : <PaperBag size={size} />
 }
 
 type TerminusProps = { unit: Unit; last: boolean; state: StopState; onOpen: () => void; ref?: Ref<HTMLLIElement> }

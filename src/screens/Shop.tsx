@@ -14,7 +14,7 @@ export function Shop() {
   const [preview, setPreview] = useState<string | null>(null)
   const allStickers = s.stickers.length >= STICKERS.length
 
-  const buy = (kind: 'pack' | 'freeze' | 'outfit' | 'theme', id: string | undefined, price: number, name: string) => {
+  const buy = (kind: 'pack' | 'outfit' | 'theme', id: string | undefined, price: number, name: string) => {
     if (s.gems < price) return void speak(t(`Dafür brauchst du ${price} Kastanien. Du hast ${s.gems}.`, `Ti servono ${price} castagne. Ne hai ${s.gems}.`))
     const r = s.buy(kind, id)
     if (!r.ok) return void speak(t('Das geht gerade nicht.', 'Adesso non si può.'))

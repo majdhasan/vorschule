@@ -103,9 +103,4 @@ export const sfx = {
     ])
     buzz(25)
   },
-  streak: () =>
-    play([
-      { f: 330, t: 0, d: 0.3, type: 'sawtooth', v: 0.04, slide: 660 },
-      { f: 880, t: 0.28, d: 0.4, type: 'triangle' },
-    ]),
 }

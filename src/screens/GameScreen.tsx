@@ -2,12 +2,11 @@ import { useState, type ComponentType } from 'react'
 import { ChoiceGame, type GameProps, type LessonOutcome, type Round } from '../components/ChoiceGame'
 import { EndScreen, type Ticket } from '../components/EndScreen'
 import { stopTitle } from '../components/stopTitle'
-import { StreakScreen } from '../components/StreakScreen'
 import { RewardsScreen } from '../components/RewardsScreen'
 import { gameById, GAMES } from '../games'
 import type { BuildCtx } from '../games/types'
 import { ALL_NODES, findNode, lessonsOf, UNITS, unitById } from '../data/path'
-import { streakInfo, todaysQuests, useStore, type LessonResult, type Src } from '../lib/store'
+import { todaysQuests, useStore, type LessonResult, type Src } from '../lib/store'
 import { stopSpeech } from '../lib/speech'
 import { shuffle, todayKey } from '../lib/util'
 import { t } from '../lib/i18n'
@@ -74,7 +73,7 @@ function ticketFor(launch: Launch): Ticket {
 export function GameScreen({ launch, onHome }: { launch: Launch; onHome: () => void }) {
   const s = useStore()
   const [built] = useState(() => build(launch, { childName: s.childName }, s.mistakes))
-  const [step, setStep] = useState<'play' | 'end' | 'streak' | 'rewards'>('play')
+  const [step, setStep] = useState<'play' | 'end' | 'rewards'>('play')
   const [result, setResult] = useState<LessonResult | null>(null)
 
   const close = () => {
@@ -94,12 +93,9 @@ export function GameScreen({ launch, onHome }: { launch: Launch; onHome: () => v
     setStep('end')
   }
 
+  // the first ride of the day stamps the week card on the ticket itself: no extra screen
   const afterEnd = (r: LessonResult) => {
     if (r.adult) return close()
-    if (r.streakExtended) return setStep('streak')
-    afterStreak(r)
-  }
-  const afterStreak = (r: LessonResult) => {
     const st = useStore.getState()
     const claimable = todaysQuests(st).every((q) => q.done) && st.questClaimDay !== todayKey()
     if (r.questsAfter > r.questsBefore || r.newStickers.length || r.newMedals.length || r.setsCompleted.length || claimable) setStep('rewards')
@@ -111,17 +107,6 @@ export function GameScreen({ launch, onHome }: { launch: Launch; onHome: () => v
     const levelUpText = g && result.levelUp ? `⬆️ ${g.emoji} ${t(g.title, g.titleIt)}: ${t('neue Stufe', 'nuovo livello')} ${'⭐'.repeat(s.games[g.id]?.level ?? 1)}` : undefined
     const member = s.members.find((m) => m.id === s.activeMember)
     return <EndScreen result={result} ticket={ticketFor(launch)} levelUpText={levelUpText} playerName={member?.name} onNext={() => afterEnd(result)} />
-  }
-  if (step === 'streak' && result) {
-    return (
-      <StreakScreen
-        streak={result.streak}
-        milestone={result.milestone}
-        lessonDays={s.lessonDays}
-        doneToday={streakInfo(s).doneToday}
-        onNext={() => afterStreak(result)}
-      />
-    )
   }
   if (step === 'rewards' && result) return <RewardsScreen result={result} onNext={close} />
 

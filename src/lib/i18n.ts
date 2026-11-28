@@ -19,6 +19,9 @@ export const t = (de: string, it: string) => (current === 'it' ? it : de)
  */
 export const count = (n: number, one: [string, string], many: [string, string]) => t(n === 1 ? one[0] : `${n} ${many[0]}`, n === 1 ? one[1] : `${n} ${many[1]}`)
 
+/** "12 Tage mit Berli" / "un giorno con Berli" */
+export const daysText = (n: number) => count(n, ['ein Tag mit Berli', 'un giorno con Berli'], ['Tage mit Berli', 'giorni con Berli'])
+
 /** Pick from a {de, it} record. */
 export const tr = <T,>(o: { de: T; it: T }): T => o[current]
 

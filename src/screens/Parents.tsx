@@ -265,8 +265,8 @@ export function Parents() {
           <h3>{t('Fortschritt', 'Progressi')}</h3>
           <p className="muted">
             {t(
-              `${overall.p} Lektionen · ${overall.t ? Math.round((overall.c / overall.t) * 100) : 0}% richtig · ${s.xp} km · ${Object.values(s.nodes).filter((n) => n.done).length} Stationen geschafft · Tage hintereinander: ${s.streak} · Rekord: ${s.bestStreak}`,
-              `${overall.p} lezioni · ${overall.t ? Math.round((overall.c / overall.t) * 100) : 0}% giuste · ${s.xp} km · ${Object.values(s.nodes).filter((n) => n.done).length} tappe completate · Giorni di fila: ${s.streak} · Record: ${s.bestStreak}`,
+              `${overall.p} Lektionen · ${overall.t ? Math.round((overall.c / overall.t) * 100) : 0}% richtig · ${s.xp} km · ${Object.values(s.nodes).filter((n) => n.done).length} Stationen geschafft · Tage mit Berli: ${s.daysPlayed}`,
+              `${overall.p} lezioni · ${overall.t ? Math.round((overall.c / overall.t) * 100) : 0}% giuste · ${s.xp} km · ${Object.values(s.nodes).filter((n) => n.done).length} tappe completate · Giorni con Berli: ${s.daysPlayed}`,
             )}
           </p>
           <table className="ptable">

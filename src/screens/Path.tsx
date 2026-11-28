@@ -2,15 +2,16 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { UNITS, type PathNode, type Unit } from '../data/path'
 import { THEMES } from '../data/misc'
 import { gameById } from '../games'
-import { capReached, nodePlayLevel, pathStatus, streakInfo, todaysQuests, useStore } from '../lib/store'
+import { capReached, daysInfo, nodePlayLevel, pathStatus, todaysQuests, useStore } from '../lib/store'
 import { speak } from '../lib/speech'
-import { count, t } from '../lib/i18n'
+import { count, daysText, t } from '../lib/i18n'
 import { readableDark, tint, todayKey } from '../lib/util'
 import { Mascot } from '../components/Mascot'
 import { Sheet } from '../components/Sheet'
 import { QuestList } from '../components/Quests'
 import { ChestReveal } from '../components/RewardReveal'
-import { StreakScreen } from '../components/StreakScreen'
+import { WeekCard } from '../components/WeekCard'
+import { TRIP_STOPS, tripStop } from '../data/misc'
 import { LineSign } from '../components/LineSign'
 import { SchoolCone } from '../components/SchoolCone'
 import { Stop, Terminus, type StopState } from '../components/Stop'
@@ -33,11 +34,11 @@ export function Path({ onLesson }: Props) {
   const status = useMemo(() => pathStatus(s.nodes), [s.nodes])
   const [sel, setSel] = useState<StopSel | null>(null)
   const [chest, setChest] = useState<string | null>(null)
-  const [sheet, setSheet] = useState<null | 'quests' | 'league' | 'streak' | 'claim'>(null)
+  const [sheet, setSheet] = useState<null | 'quests' | 'league' | 'claim'>(null)
   const [away, setAway] = useState<null | 'up' | 'down'>(null)
   const currentRef = useRef<HTMLLIElement>(null)
   const capped = capReached(s)
-  const sk = streakInfo(s)
+  const dk = daysInfo(s)
   const quests = todaysQuests(s)
   const questsDone = quests.filter((q) => q.done).length
   const claimable = questsDone === quests.length && s.questClaimDay !== todayKey() && !s.activeMember
@@ -102,6 +103,10 @@ export function Path({ onLesson }: Props) {
   // family trip: everyone's km this week add up (no ranking)
   const board = [{ id: '', name: s.childName, avatar: s.childAvatar, xp: s.childWeekXp }, ...s.members.map((m) => ({ id: m.id, name: m.name, avatar: m.avatar, xp: m.weekXp }))]
   const tripKm = board.reduce((a, b) => a + b.xp, 0)
+  const trip = tripStop(tripKm)
+  const tripSay = trip.next
+    ? t(`Familien-Ausflug: Zusammen seid ihr diese Woche ${count(tripKm, KM1, KM)} gefahren. Noch ${count(trip.next.km - tripKm, KM1, KM)} bis ${trip.next.de}!`, `Gita di famiglia: insieme questa settimana avete fatto ${count(tripKm, KM1, KM)}. Ancora ${count(trip.next.km - tripKm, KM1, KM)} fino a ${trip.next.it}!`)
+    : t(`Familien-Ausflug: ${count(tripKm, KM1, KM)}! Ihr seid bis an die Ostsee gefahren!`, `Gita di famiglia: ${count(tripKm, KM1, KM)}! Siete arrivati fino al Mar Baltico!`)
   const goalPct = Math.min(1, s.daily.xp / s.dailyGoal)
   const chestCone = chest === `chest-${LAST_UNIT}`
 
@@ -110,9 +115,6 @@ export function Path({ onLesson }: Props) {
       <header className="hello">
         <h1>{s.childName ? t(`Hallo ${s.childName}!`, `Ciao ${s.childName}!`) : t('Hallo!', 'Ciao!')}</h1>
         <div className="hello-stats">
-          <button className={'tstat' + (sk.doneToday ? '' : ' cold')} onClick={() => setSheet('streak')} aria-label={t(`${sk.streak} Tage mit Berli`, `${sk.streak} giorni con Berli`)}>
-            <span className="tstat-ic">🐾</span> {sk.streak}
-          </button>
           <button className="tstat" onClick={() => speak(t(`Du hast ${count(s.gems, ['eine Kastanie', 'una castagna'], ['Kastanien', 'castagne'])}. Im Kiosk kannst du damit Sachen kaufen.`, `Hai ${count(s.gems, ['eine Kastanie', 'una castagna'], ['Kastanien', 'castagne'])}. Al chiosco puoi comprarci delle cose.`))} aria-label={t(`${s.gems} Kastanien`, `${s.gems} castagne`)}>
             <span className="tstat-ic">🌰</span> {s.gems}
           </button>
@@ -146,6 +148,12 @@ export function Path({ onLesson }: Props) {
         </div>
       )}
 
+      <WeekCard
+        lessonDays={s.lessonDays}
+        days={dk.days}
+        onClick={() => speak(dk.days ? t(`Schon ${daysText(dk.days)}! ${dk.doneToday ? 'Heute hast du schon deine Pfote.' : 'Fahr heute mit, dann bekommst du eine Pfote.'}`, `Già ${daysText(dk.days)}! ${dk.doneToday ? 'Oggi hai già la tua zampa.' : 'Fai un viaggio oggi e ricevi una zampa.'}`) : t('Fahr heute mit Berli, dann bekommst du deine erste Pfote!', 'Fai un viaggio con Berli oggi e ricevi la tua prima zampa!'))}
+      />
+
       <div className="chips-row">
         <button className={'chip-card' + (claimable ? ' glow' : '')} onClick={() => { setSheet('quests'); speak(claimable ? t('Hol dir deine Belohnung!', 'Prendi il tuo premio!') : t('Berlis Heute-Zettel', 'Il foglietto di Berli')) }}>
           <span className="chip-emoji">{claimable ? '🎁' : '📝'}</span>
@@ -155,11 +163,11 @@ export function Path({ onLesson }: Props) {
           </span>
           <span className="chip-num">{questsDone}/{quests.length}</span>
         </button>
-        <button className="chip-card" onClick={() => { setSheet('league'); speak(t(`Familien-Ausflug: Zusammen seid ihr diese Woche ${count(tripKm, KM1, KM)} gefahren.`, `Gita di famiglia: insieme questa settimana avete fatto ${count(tripKm, KM1, KM)}.`)) }}>
+        <button className="chip-card" onClick={() => { setSheet('league'); speak(tripSay) }}>
           <span className="chip-emoji">🧺</span>
           <span className="chip-main">
             <span className="chip-title">{t('Familie', 'Famiglia')}</span>
-            <span className="chip-sub">{tripKm} km</span>
+            <span className="chip-sub">{tripKm} km {trip.next ? `→ ${trip.next.emoji}` : '🏁'}</span>
           </span>
         </button>
       </div>
@@ -227,7 +235,21 @@ export function Path({ onLesson }: Props) {
 
       <Sheet open={sheet === 'league'} onClose={() => setSheet(null)} light>
         <h2 className="sheet-h">🧺 {t('Familien-Ausflug', 'Gita di famiglia')}</h2>
-        <p className="muted small-print">{t(`Zusammen seid ihr diese Woche ${tripKm} km gefahren. Jeden Montag beginnt ein neuer Ausflug.`, `Insieme questa settimana avete fatto ${tripKm} km. Ogni lunedì inizia una nuova gita.`)}</p>
+        <p className="muted small-print">{t(`Alle fahren zusammen: diese Woche ${tripKm} km. Jeden Montag beginnt ein neuer Ausflug.`, `Tutti insieme: questa settimana ${tripKm} km. Ogni lunedì inizia una nuova gita.`)}</p>
+        <div className="trip" role="img" aria-label={tripSay}>
+          <span className="trip-rail">
+            <span className="trip-fill" style={{ width: `${Math.min(1, tripKm / TRIP_STOPS[TRIP_STOPS.length - 1].km) * 100}%` }} />
+          </span>
+          {TRIP_STOPS.map((x) => (
+            <span key={x.km} className={'trip-stop' + (tripKm >= x.km ? ' on' : '')} style={{ left: `${(x.km / TRIP_STOPS[TRIP_STOPS.length - 1].km) * 100}%` }}>
+              <span className="trip-emoji">{x.emoji}</span>
+              <span className="trip-name">{t(x.de, x.it)}</span>
+              <span className="trip-km">{x.km} km</span>
+            </span>
+          ))}
+          <span className="trip-basket" style={{ left: `${Math.min(1, tripKm / TRIP_STOPS[TRIP_STOPS.length - 1].km) * 100}%` }}>🧺</span>
+        </div>
+        {s.lastWeekTotal > 0 && <p className="muted small-print">{t(`Letzte Woche: ${s.lastWeekTotal} km`, `La settimana scorsa: ${s.lastWeekTotal} km`)}</p>}
         <ul className="league">
           {board.map((b) => (
             <li key={b.id || 'child'} className={b.id === '' ? 'me' : ''}>
@@ -240,11 +262,6 @@ export function Path({ onLesson }: Props) {
         {!s.members.length && <p className="muted small-print">{t('Mama, Papa & Co. können im Elternbereich mitspielen.', 'Mamma, papà & co. possono giocare dall’area genitori.')}</p>}
       </Sheet>
 
-      {sheet === 'streak' && (
-        <div className="overlay-screen">
-          <StreakScreen streak={sk.streak} lessonDays={s.lessonDays} doneToday={sk.doneToday} announce={false} onNext={() => setSheet(null)} />
-        </div>
-      )}
       {sheet === 'claim' && (
         <div className="overlay-screen">
           <ChestReveal title={t('Heute-Zettel geschafft!', 'Foglietto completato!')} open={() => s.claimQuests() ?? EMPTY} onDone={() => setSheet(null)} />
@@ -254,7 +271,7 @@ export function Path({ onLesson }: Props) {
         <div className="overlay-screen">
           <ChestReveal
             title={chestCone ? t('Du bist an der Schule! Deine Schultüte!', 'Eccoti a scuola! Il tuo cono della scuola!') : t('Eine Wundertüte!', 'Un sacchetto a sorpresa!')}
-            emoji={chestCone ? <SchoolCone size={140} /> : '🎁'}
+            emoji={chestCone ? <SchoolCone size={140} /> : undefined}
             cone={chestCone}
             open={() => s.openChest(chest)}
             onDone={() => setChest(null)}
