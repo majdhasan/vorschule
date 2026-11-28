@@ -11,6 +11,7 @@ import { setPreferredVoice, setSpeechEnabled, speak } from './lib/speech'
 import { setSfxEnabled, unlockSfx } from './lib/sfx'
 import { onUpdateReady } from './pwa'
 import { setLang, t } from './lib/i18n'
+import { keepStorage } from './lib/backup'
 
 type Tab = 'path' | 'practice' | 'me' | 'shop' | 'parents'
 
@@ -35,6 +36,7 @@ export default function App() {
   useEffect(() => {
     setParentUnlocked(false)
     rollDay()
+    void keepStorage()
     onUpdateReady((apply) => setUpdate(() => apply))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 

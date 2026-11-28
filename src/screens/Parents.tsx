@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GAMES } from '../games'
 import { AVATARS } from '../data/misc'
 import { statsFor, useStore } from '../lib/store'
 import { setPreferredVoice, speak, stopSpeech, voicesFor, type VoiceInfo } from '../lib/speech'
 import { t, tr, type Lang } from '../lib/i18n'
 import { addDays, todayKey } from '../lib/util'
+import { exportBackup, restoreBackup, type RestoreError } from '../lib/backup'
 
 const WD = { de: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], it: ['Do', 'Lu', 'Ma', 'Me', 'Gi', 'Ve', 'Sa'] }
 const LANGS: { id: Lang; label: string }[] = [
@@ -29,6 +30,8 @@ export function Parents() {
   }, [s.lang])
   const [memberName, setMemberName] = useState('')
   const [memberAvatar, setMemberAvatar] = useState('👩')
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [backupMsg, setBackupMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   if (!s.parentUnlocked) {
     return (
@@ -60,6 +63,25 @@ export function Parents() {
     if (l === s.lang) return
     stopSpeech()
     s.setLang(l)
+  }
+
+  const saveBackup = async () => {
+    setBackupMsg(null)
+    const r = await exportBackup()
+    if (r !== 'cancelled') setBackupMsg({ ok: true, text: t('Sicherung erstellt. Bewahre die Datei gut auf.', 'Backup creato. Conserva bene il file.') })
+  }
+
+  const RESTORE_ERRORS: Record<RestoreError, string> = {
+    unreadable: t('Die Datei lässt sich nicht lesen.', 'Il file non si può leggere.'),
+    'not-berli': t('Das ist keine Berli-Sicherung.', 'Questo non è un backup di Berli.'),
+    'too-new': t('Die Sicherung stammt aus einer neueren Berli-Version. Bitte die App zuerst aktualisieren.', "Il backup viene da una versione più nuova di Berli. Aggiorna prima l'app."),
+  }
+
+  const loadBackup = async (file: File | undefined) => {
+    if (fileRef.current) fileRef.current.value = ''
+    if (!file) return
+    const r = await restoreBackup(file)
+    setBackupMsg(r.ok ? { ok: true, text: t('Fortschritt wiederhergestellt.', 'Progressi ripristinati.') } : { ok: false, text: RESTORE_ERRORS[r.error] })
   }
 
   const voice = s.lang === 'de' ? s.voiceDe : s.voiceIt
@@ -294,6 +316,23 @@ export function Parents() {
               <li><b>Bilingue?</b> La scuola a Berlino è in tedesco: la lingua dell'app si cambia qui sopra in ogni momento. Bastano 10 minuti al giorno.</li>
             </ul>
           )}
+        </section>
+
+        <section className="pcard">
+          <h3>💾 {t('Sicherung', 'Backup')}</h3>
+          <p className="muted">
+            {t(
+              'Der Fortschritt ist nur auf diesem Gerät gespeichert. Sichere ihn ab und zu als Datei – zum Beispiel bevor du die App neu installierst oder ein neues Gerät nimmst.',
+              "I progressi sono salvati solo su questo dispositivo. Salvali ogni tanto in un file – per esempio prima di reinstallare l'app o di cambiare dispositivo.",
+            )}
+          </p>
+          <div className="backup-actions">
+            <button className="btn blue small" onClick={saveBackup}>{t('Fortschritt sichern', 'Salva i progressi')}</button>
+            <button className="btn gray small" onClick={() => fileRef.current?.click()}>{t('Sicherung laden', 'Carica un backup')}</button>
+            <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => loadBackup(e.target.files?.[0])} />
+          </div>
+          {backupMsg && <p className={'small-print ' + (backupMsg.ok ? 'good' : 'bad')} role="status">{backupMsg.text}</p>}
+          <p className="muted small-print">{t('Beim Laden wird der jetzige Stand ersetzt.', 'Caricando un backup, lo stato attuale viene sostituito.')}</p>
         </section>
 
         <section className="pcard danger">

@@ -26,6 +26,10 @@ export const CHEST_XP = 20
 export const CHEST_GEMS = 10
 export const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100]
 
+/** localStorage key and schema version of the saved progress (also used by backup/restore). */
+export const STORE_KEY = 'berli-vorschule-v1'
+export const STORE_VERSION = 4
+
 export type LessonInput = {
   kind: 'node' | 'practice' | 'mistakes'
   nodeId?: string
@@ -494,8 +498,8 @@ export const useStore = create<State>()(
       reset: () => set((s) => ({ ...initial, lang: s.lang, voiceDe: s.voiceDe, voiceIt: s.voiceIt, daily: emptyDaily(todayKey()), weekKey: weekKey() })),
     }),
     {
-      name: 'berli-vorschule-v1',
-      version: 4,
+      name: STORE_KEY,
+      version: STORE_VERSION,
       migrate: (persisted: unknown, version: number) => {
         const p = (persisted ?? {}) as Record<string, unknown>
         let xp = typeof p.xp === 'number' ? p.xp : 0
