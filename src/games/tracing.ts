@@ -167,7 +167,7 @@ export function drawHints(ctx: CanvasRenderingContext2D, px: number, strokes: St
 /** Demo overlay: strokes drawn so far, t runs from 0 to strokes.length. */
 export function drawDemo(ctx: CanvasRenderingContext2D, px: number, strokes: Stroke[], t: number) {
   fit(ctx, px)
-  ctx.strokeStyle = 'rgba(28,176,246,0.85)'
+  ctx.strokeStyle = 'rgba(31,95,153,0.7)'
   ctx.lineWidth = 6
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'

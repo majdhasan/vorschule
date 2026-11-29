@@ -105,7 +105,7 @@ export function Path({ onLesson }: Props) {
   const tripKm = board.reduce((a, b) => a + b.xp, 0)
   const trip = tripStop(tripKm)
   const tripSay = trip.next
-    ? t(`Familien-Ausflug: Zusammen seid ihr diese Woche ${count(tripKm, KM1, KM)} gefahren. Noch ${count(trip.next.km - tripKm, KM1, KM)} bis ${trip.next.de}!`, `Gita di famiglia: insieme questa settimana avete fatto ${count(tripKm, KM1, KM)}. Ancora ${count(trip.next.km - tripKm, KM1, KM)} fino a ${trip.next.it}!`)
+    ? t(`Familien-Ausflug: Zusammen seid ihr diese Woche ${count(tripKm, KM1, KM)} gefahren. Noch ${count(trip.next.km - tripKm, KM1, KM)} bis ${trip.next.to[0]}!`, `Gita di famiglia: insieme questa settimana avete fatto ${count(tripKm, KM1, KM)}. Ancora ${count(trip.next.km - tripKm, KM1, KM)} fino ${trip.next.to[1]}!`)
     : t(`Familien-Ausflug: ${count(tripKm, KM1, KM)}! Ihr seid bis an die Ostsee gefahren!`, `Gita di famiglia: ${count(tripKm, KM1, KM)}! Siete arrivati fino al Mar Baltico!`)
   const goalPct = Math.min(1, s.daily.xp / s.dailyGoal)
   const chestCone = chest === `chest-${LAST_UNIT}`

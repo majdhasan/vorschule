@@ -113,9 +113,9 @@ export const THEMES = [
 export const STICKER_PACK_PRICE = 15
 /** Family trip: where this week's shared km get the family to (starts again every Monday). */
 export const TRIP_STOPS = [
-  { km: 40, de: 'Tierpark', it: 'Tierpark', emoji: '🦒' },
-  { km: 100, de: 'Potsdam', it: 'Potsdam', emoji: '🏰' },
-  { km: 200, de: 'Ostsee', it: 'Mar Baltico', emoji: '🏖️' },
+  { km: 40, de: 'Tierpark', it: 'Tierpark', to: ['zum Tierpark', 'al Tierpark'], emoji: '🦒' },
+  { km: 100, de: 'Potsdam', it: 'Potsdam', to: ['nach Potsdam', 'a Potsdam'], emoji: '🏰' },
+  { km: 200, de: 'Ostsee', it: 'Mar Baltico', to: ['zur Ostsee', 'al Mar Baltico'], emoji: '🏖️' },
 ]
 /** the destinations reached so far and the next one */
 export function tripStop(km: number) {

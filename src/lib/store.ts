@@ -521,7 +521,9 @@ export const useStore = create<State>()(
         // v5: no streak that can break, no streak protection, no weekly winner
         if (version < 5) {
           try {
-            localStorage.setItem(`berli-vorschule-backup-v${version}`, JSON.stringify({ state: persisted, version }))
+            // first copy wins: loading an old backup file later must not replace the original save
+            const key = `berli-vorschule-backup-v${version}`
+            if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ state: persisted, version }))
           } catch {
             /* storage full or blocked – the migration below still keeps everything that matters */
           }
