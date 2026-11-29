@@ -7,6 +7,8 @@ import { practiceLevel, statsFor, useStore } from '../lib/store'
 import { setPreferredVoice, speak, stopSpeech, voicesFor, type VoiceInfo } from '../lib/speech'
 import { t, tr, type Lang } from '../lib/i18n'
 import { addDays, todayKey } from '../lib/util'
+import { CountInfo } from '../components/CountInfo'
+import { countAllowed, countStart } from '../lib/count'
 import { SchoolTips } from '../components/SchoolTips'
 import { exportBackup, restoreBackup, type RestoreError } from '../lib/backup'
 
@@ -215,7 +217,7 @@ export function Parents() {
               </span>
               <span className="prow-right">
                 <input className="input" value={memberName} onChange={(e) => setMemberName(e.target.value)} placeholder={t('z. B. Mama', 'per es. Mamma')} />
-                <button className="btn secondary small" disabled={!memberName.trim()} onClick={() => { s.addMember(memberName.trim(), memberAvatar, memberGrade); setMemberName(''); pickMemberGrade(null) }}>+</button>
+                <button className="btn secondary small" disabled={!memberName.trim()} onClick={() => { s.addMember(memberName.trim(), memberAvatar, memberGrade); if (memberGrade !== null) countStart(memberGrade, 'sibling'); setMemberName(''); pickMemberGrade(null) }}>+</button>
               </span>
             </div>
           )}
@@ -337,6 +339,21 @@ export function Parents() {
         <section className="pcard">
           <h3>{t('Was die Schule in Berlin erwartet', 'Cosa si aspetta la scuola a Berlino')}</h3>
           <SchoolTips grade={s.grade} lang={s.lang} />
+        </section>
+
+        <section className="pcard">
+          <h3>🔢 {t('Anonym mitzählen', 'Conteggio anonimo')}</h3>
+          <div className="prow wrap">
+            <span>{t('Darf Berli anonym zählen, wie geübt wird?', 'Berli può contare in modo anonimo come ci si esercita?')}</span>
+            <span className="seg small" role="radiogroup" aria-label={t('Anonym mitzählen', 'Conteggio anonimo')}>
+              {(['yes', 'no'] as const).map((v) => (
+                <button key={v} role="radio" aria-checked={(s.stats === 'yes') === (v === 'yes')} className={(s.stats === 'yes') === (v === 'yes') ? 'on' : ''} onClick={() => { if (v === 'yes' && s.stats !== 'yes') countAllowed(s.grade); s.setStats(v) }}>
+                  {v === 'yes' ? t('Ja', 'Sì') : t('Nein', 'No')}
+                </button>
+              ))}
+            </span>
+          </div>
+          <CountInfo />
         </section>
 
         <section className="pcard">

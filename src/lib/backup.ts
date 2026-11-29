@@ -67,10 +67,12 @@ export async function restoreBackup(file: File): Promise<{ ok: true } | { ok: fa
   if (!parsed.ok) return parsed
   const current = localStorage.getItem(STORE_KEY)
   if (current) localStorage.setItem(BEFORE_RESTORE_KEY, current)
+  const stats = useStore.getState().stats // a decision for this device, not part of the progress
   localStorage.setItem(STORE_KEY, parsed.raw)
   // re-read storage (runs the normal migration for older backups)
   await useStore.persist.rehydrate()
   const st = useStore.getState()
+  useStore.setState({ stats })
   st.setParentUnlocked(true) // stay in the parents area that started the restore
   st.rollDay()
   return { ok: true }

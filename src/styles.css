@@ -691,3 +691,13 @@ button.week-card:active { transform: scale(0.98); }
 .pos-grid > span { height: 92px; display: grid; place-items: center; font-size: 54px; background: var(--card); border: 2px solid var(--line); border-radius: 18px; }
 .card-back.txt { font-size: clamp(15px, 4.6vw, 24px); font-weight: 700; overflow-wrap: anywhere; line-height: 1.1; padding: 2px; text-align: center; }
 .card-back.txt.long { font-size: clamp(11px, 3.1vw, 18px); }
+
+/* ---------- anonymous counting ---------- */
+.welcome.count-step { gap: 12px; }
+.welcome.count-step h1 { font-size: 26px; }
+.welcome.count-step > p { max-width: 460px; line-height: 1.4; }
+/* both answers look the same on purpose */
+.count-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 360px); }
+.welcome .hint { max-width: 460px; text-align: left; }
+.welcome .hint summary { text-align: center; min-height: 44px; line-height: 44px; }
+.count-info { font-weight: 400; }

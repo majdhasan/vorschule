@@ -1,7 +1,7 @@
 # Berli – Vorschule bis 3. Klasse
 
 Spielerisches Lernen für Kinder in Berlin, auf Deutsch oder Italienisch (Eltern wählen eine Sprache).
-Läuft als PWA im Browser (iPad, Android-Tablet, Laptop) – alles offline, keine Accounts, keine Werbung, kein Tracking.
+Läuft als PWA im Browser (iPad, Android-Tablet, Laptop) – alles offline, keine Accounts, keine Werbung, kein Tracking (nur anonyme Zählstriche, siehe unten).
 Fortschritt liegt nur im `localStorage` des Geräts.
 
 ## Starten
@@ -90,6 +90,23 @@ Stufe zurück. Auf Deutsch sprechen Lautspiele Laute („mmm“), keine Buchstab
 Unten rechts auf „Eltern“, dann eine Malaufgabe lösen. Dort: Sprache der App, Name und Avatar des Kindes,
 Sprachausgabe, Stimmenwahl, Tagesziel (10–50 XP), optionales Tageslimit an Lektionen, Familien-Liga-Mitglieder,
 XP der letzten 7 Tage mit „Woran üben“, Fortschrittstabelle pro Spiel, Berliner Schulerwartungen, Zurücksetzen.
+
+## Anonyme Zählung
+
+Berli zählt mit, ohne persönliche Daten: Die App meldet dem eigenen Server einzelne Tatsachen („2. Klasse gestartet“), und der
+schreibt pro Meldung nur Monat und Tatsache auf (`2026-12 start/2/c`). Kein Name (auch nicht verschlüsselt), keine IP-Adresse,
+keine Kennung, keine Uhrzeit, keine Cookies; für `/vorschule/` ist auch das normale Zugriffsprotokoll aus.
+
+- **Immer**: Start in einer Klasse (Kind oder Geschwister) und die Sprache.
+- **Nur wenn ein Erwachsener beim Start oder im Elternbereich Ja gesagt hat**: Fahrten und Sterne pro Spiel, Abbrüche, geschaffte
+  Linien, gespielte Tage, Tageszeit. Browser mit „Global Privacy Control“ oder „Do Not Track“ werden nie gezählt.
+- Code: `src/lib/count.ts`, Server: `scripts/nginx-counts.conf`, Erklärung für Eltern: `src/components/CountInfo.tsx`
+  (bitte immer zusammen ändern; der Server nimmt nur Tatsachen von seiner Liste an).
+
+```bash
+npm run stats             # Auswertung aller Monate
+npm run stats -- 2026-12  # ein Monat
+```
 
 ## Technik
 

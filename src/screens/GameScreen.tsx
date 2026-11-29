@@ -7,7 +7,8 @@ import { gameById, GAMES } from '../games'
 import type { BuildCtx } from '../games/types'
 import { ALL_NODES, findNode, lessonsOf, lineNumber, unitById } from '../data/path'
 import { starsOf } from '../data/grades'
-import { todaysQuests, useStore, type LessonResult, type Src } from '../lib/store'
+import { player, todaysQuests, useStore, type LessonResult, type Src } from '../lib/store'
+import { countQuit, countRide } from '../lib/count'
 import { stopSpeech } from '../lib/speech'
 import { shuffle, todayKey } from '../lib/util'
 import { t } from '../lib/i18n'
@@ -81,8 +82,13 @@ export function GameScreen({ launch, onHome }: { launch: Launch; onHome: () => v
     stopSpeech()
     onHome()
   }
+  const quit = () => {
+    countQuit(player(s), built.gameId)
+    close()
+  }
 
   const onFinish = (o: LessonOutcome) => {
+    const lastDay = s.lastLessonDay
     const r = s.recordLesson({
       kind: launch.kind,
       nodeId: launch.kind === 'node' ? launch.nodeId : undefined,
@@ -90,6 +96,8 @@ export function GameScreen({ launch, onHome }: { launch: Launch; onHome: () => v
       level: built.level,
       ...o,
     })
+    const entry = launch.kind === 'node' ? findNode(launch.nodeId) : undefined
+    countRide(player(s), built.gameId, launch.kind, r, lastDay, entry && lineNumber(entry.unit))
     setResult(r)
     setStep('end')
   }
@@ -112,8 +120,8 @@ export function GameScreen({ launch, onHome }: { launch: Launch; onHome: () => v
   if (step === 'rewards' && result) return <RewardsScreen result={result} onNext={close} />
 
   if (built.rounds) {
-    return <ChoiceGame rounds={built.rounds} onFinish={onFinish} onClose={close} listenOnly={launch.kind === 'practice' && launch.listen} />
+    return <ChoiceGame rounds={built.rounds} onFinish={onFinish} onClose={quit} listenOnly={launch.kind === 'practice' && launch.listen} />
   }
   const C = built.Component!
-  return <C level={built.level} childName={s.childName} onFinish={onFinish} onClose={close} />
+  return <C level={built.level} childName={s.childName} onFinish={onFinish} onClose={quit} />
 }

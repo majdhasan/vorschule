@@ -84,6 +84,8 @@ type Data = {
   grade: Grade
   /** the one language the whole app runs in (parent's choice) */
   lang: Lang
+  /** may Berli count anonymously how the app is used? '' = not asked yet, which counts as no */
+  stats: '' | 'yes' | 'no'
   sound: boolean
   voiceDe: string
   voiceIt: string
@@ -124,6 +126,7 @@ export type State = Data & {
   setName: (n: string) => void
   setChildAvatar: (a: string) => void
   setGrade: (g: Grade) => void
+  setStats: (v: 'yes' | 'no') => void
   setLang: (l: Lang) => void
   setSound: (b: boolean) => void
   setVoice: (lang: 'de' | 'it', name: string) => void
@@ -152,6 +155,7 @@ const initial: Data = {
   childAvatar: '🧒',
   grade: 0,
   lang: 'de',
+  stats: '',
   sound: true,
   voiceDe: '',
   voiceIt: '',
@@ -276,6 +280,7 @@ export function player(s: Pick<Data, 'activeMember' | 'members' | 'grade' | 'nod
   return { member, own: false, grade: s.grade, nodes: s.nodes }
 }
 const NO_NODES: Record<string, NodeProgress> = {}
+export type Player = ReturnType<typeof player>
 
 /** Days with Berli: a running total, plus whether today already has its paw. */
 export function daysInfo(s: Pick<Data, 'daysPlayed' | 'lastLessonDay'>) {
@@ -299,6 +304,7 @@ export const useStore = create<State>()(
       setName: (childName) => set({ childName }),
       setChildAvatar: (childAvatar) => set({ childAvatar }),
       setGrade: (grade) => set({ grade }),
+      setStats: (stats) => set({ stats }),
       setLang: (lang) => set({ lang }),
       setSound: (sound) => set({ sound }),
       setVoice: (lang, name) => set(lang === 'de' ? { voiceDe: name } : { voiceIt: name }),
