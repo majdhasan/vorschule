@@ -6,6 +6,7 @@ import { LessonShell } from '../components/LessonShell'
 import { praise, speak } from '../lib/speech'
 import { getLang, IT_LETTER, t } from '../lib/i18n'
 import { sfx } from '../lib/sfx'
+import { starsOf } from '../data/grades'
 import { pickN, shuffle } from '../lib/util'
 import { drawDemo, drawGuide as drawStrokeGuide, drawHints, strokeCoverage, strokesFor } from './tracing'
 
@@ -13,6 +14,9 @@ const L1 = 'AOMILET'.split('')
 // Italian mode: only letters of the Italian alphabet (no K, W, umlauts)
 const L2 = { de: 'BCDFGHKNPRSUWZ12345', it: 'BCDFGHNPRSUVZ12345' }
 const L3 = { de: 'abdeghmnrstuw67890', it: 'abdeghmnrstu67890' }
+
+// 1. Klasse: all capitals, then all digits, then the small letters
+const SCHOOL = { de: ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0123456789', 'abdeghmnrstuw'], it: ['ABCDEFGHILMNOPQRSTUVZ', '0123456789', 'abdeghmnrstu'] }
 
 const NUM = { de: ['', 'eins', 'zwei', 'drei', 'vier', 'fünf'], it: ['', 'uno', 'due', 'tre', 'quattro', 'cinque'] }
 const num = (n: number) => NUM[getLang()][n] ?? String(n)
@@ -46,6 +50,7 @@ function orderPhrase(n: number) {
 export default function Nachspuren({ level, childName, onFinish, onClose }: GameProps) {
   const targets = useMemo(() => {
     const lang = getLang()
+    if (level > 3) return pickN(SCHOOL[lang][starsOf(level) - 1].split(''), 6)
     const ok = lang === 'it' ? /[^A-IL-VZ]/g : /[^A-ZÄÖÜ]/g
     const name = Array.from(new Set(childName.toUpperCase().replace(ok, '').split(''))).slice(0, 3)
     if (level === 1) return shuffle([...name, ...pickN(L1, 5 - name.length, (x) => name.includes(x))])

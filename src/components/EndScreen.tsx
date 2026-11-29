@@ -27,7 +27,8 @@ export function EndScreen({ result, ticket, levelUpText, playerName, onNext }: P
   const { xp, stars, perfect } = result
   const newStamp = result.nodeDone || result.crownUp
   const stampsBefore = Math.max(0, result.crowns - (newStamp ? 1 : 0))
-  const showStamps = !!ticket.stamps && !result.adult
+  // grown-ups ride along without stamps; brothers and sisters collect their own
+  const showStamps = !!ticket.stamps && (!result.adult || result.crowns > 0)
   const lessonDays = useStore((s) => s.lessonDays)
   const showWeek = result.newDay && !result.adult
 

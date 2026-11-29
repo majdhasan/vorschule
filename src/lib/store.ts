@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { ALL_NODES, UNITS, type PathNode } from '../data/path'
+import { ALL_NODES, gamesOf, nodesOf, UNITS, type PathNode } from '../data/path'
+import { clampLevel, firstLevel, gradeOfLevel, isGrade, lastLevel, type Grade } from '../data/grades'
 import { emptyDaily, questProgress, questsFor, QUEST_REWARD_GEMS, type Daily } from '../data/quests'
 import { ACHIEVEMENTS, MEDAL_GEMS, tierOf, type AchStats } from '../data/achievements'
 import { FREEZE_PRICE, OUTFITS, SET_BONUS_GEMS, STICKER_PACK_PRICE, STICKER_SETS, STICKERS, THEMES } from '../data/misc'
@@ -8,7 +9,7 @@ import { addDays, daysBetween, todayKey, weekKey } from './util'
 import { t, type Lang } from './i18n'
 
 export type GameStats = {
-  level: number // 1..3 – practice difficulty, adapts in free practice
+  level: number // 1..12 (three per school stage) – practice difficulty, adapts in free practice
   plays: number
   correct: number
   total: number
@@ -19,7 +20,11 @@ export type GameStats = {
 export type NodeProgress = { stars: number; acc: number; done: boolean; plays: number; crowns: number }
 /** Where a question came from, so mistakes can be practised again. */
 export type Src = { g: string; l: number; item?: string }
-export type Member = { id: string; name: string; avatar: string; weekXp: number }
+/**
+ * A family member who rides along. Grown-ups (no grade) ride on the child's lines; a brother or
+ * sister with a school stage has lines and stamps of their own.
+ */
+export type Member = { id: string; name: string; avatar: string; weekXp: number; grade?: Grade | null; nodes?: Record<string, NodeProgress> }
 
 export const XP_PER_STICKER = 80
 export const CHEST_XP = 20
@@ -29,7 +34,7 @@ export const DAY_MILESTONES = [3, 7, 14, 30, 50, 100]
 
 /** localStorage key and schema version of the saved progress (also used by backup/restore). */
 export const STORE_KEY = 'berli-vorschule-v1'
-export const STORE_VERSION = 5
+export const STORE_VERSION = 6
 
 export type LessonInput = {
   kind: 'node' | 'practice' | 'mistakes'
@@ -75,6 +80,8 @@ export type Reward = { xp: number; gems: number; stickers: string[]; setsComplet
 type Data = {
   childName: string
   childAvatar: string
+  /** school stage, chosen when joining: 0 = Vorschule, then 1. to 3. Klasse */
+  grade: Grade
   /** the one language the whole app runs in (parent's choice) */
   lang: Lang
   sound: boolean
@@ -116,6 +123,7 @@ type Data = {
 export type State = Data & {
   setName: (n: string) => void
   setChildAvatar: (a: string) => void
+  setGrade: (g: Grade) => void
   setLang: (l: Lang) => void
   setSound: (b: boolean) => void
   setVoice: (lang: 'de' | 'it', name: string) => void
@@ -129,7 +137,8 @@ export type State = Data & {
   buy: (kind: 'pack' | 'outfit' | 'theme', id?: string) => { ok: boolean; sticker?: string }
   setOutfit: (id: string) => void
   setTheme: (id: string) => void
-  addMember: (name: string, avatar: string) => void
+  addMember: (name: string, avatar: string, grade: Grade | null) => void
+  setMemberGrade: (id: string, grade: Grade | null) => void
   removeMember: (id: string) => void
   setActiveMember: (id: string) => void
   reset: () => void
@@ -141,6 +150,7 @@ const emptyNode = (): NodeProgress => ({ stars: 0, acc: 0, done: false, plays: 0
 const initial: Data = {
   childName: '',
   childAvatar: '🧒',
+  grade: 0,
   lang: 'de',
   sound: true,
   voiceDe: '',
@@ -249,20 +259,31 @@ function medals(s: Data) {
   return { gems, fresh, claimed }
 }
 
-/** Level a node is played at: replays climb towards level 3 to earn crowns. */
+/** Level a node is played at: replays climb towards the stage's top level to earn crowns. */
 export function nodePlayLevel(node: PathNode, prog?: NodeProgress) {
   if (node.kind === 'chest') return 1
   if (!prog?.done) return node.level
-  return Math.min(3, node.level + Math.max(0, prog.crowns))
+  return Math.min(lastLevel(gradeOfLevel(node.level)), node.level + Math.max(0, prog.crowns))
 }
+
+/**
+ * Who is playing and on which lines. `own` = a brother or sister with their own stage and stamps;
+ * grown-ups ride on the child's lines without changing anything there.
+ */
+export function player(s: Pick<Data, 'activeMember' | 'members' | 'grade' | 'nodes'>) {
+  const member = s.activeMember ? s.members.find((m) => m.id === s.activeMember) : undefined
+  if (member && isGrade(member.grade)) return { member, own: true, grade: member.grade, nodes: member.nodes ?? NO_NODES }
+  return { member, own: false, grade: s.grade, nodes: s.nodes }
+}
+const NO_NODES: Record<string, NodeProgress> = {}
 
 /** Days with Berli: a running total, plus whether today already has its paw. */
 export function daysInfo(s: Pick<Data, 'daysPlayed' | 'lastLessonDay'>) {
   return { days: s.daysPlayed, doneToday: s.lastLessonDay === todayKey() }
 }
 
-export function todaysQuests(s: Pick<Data, 'daily' | 'dailyGoal'>) {
-  return questProgress(questsFor(s.daily.day || todayKey(), s.dailyGoal), s.daily)
+export function todaysQuests(s: Pick<Data, 'daily' | 'dailyGoal' | 'grade'>) {
+  return questProgress(questsFor(s.daily.day || todayKey(), s.dailyGoal, gamesOf(s.grade)), s.daily)
 }
 
 export function capReached(s: Pick<Data, 'dailyCap' | 'daily' | 'activeMember'>) {
@@ -277,6 +298,7 @@ export const useStore = create<State>()(
       ...initial,
       setName: (childName) => set({ childName }),
       setChildAvatar: (childAvatar) => set({ childAvatar }),
+      setGrade: (grade) => set({ grade }),
       setLang: (lang) => set({ lang }),
       setSound: (sound) => set({ sound }),
       setVoice: (lang, name) => set(lang === 'de' ? { voiceDe: name } : { voiceIt: name }),
@@ -313,7 +335,8 @@ export const useStore = create<State>()(
         let unitPassed = false
         let crowns = 0
         let wasDone = false
-        const nodes = { ...s.nodes }
+        const who = player(s)
+        const nodes = { ...who.nodes }
         const nodeEntry = p.nodeId ? ALL_NODES.find((n) => n.node.id === p.nodeId) : undefined
         if (p.kind === 'node' && p.nodeId && nodeEntry) {
           const prev = { ...emptyNode(), ...nodes[p.nodeId] }
@@ -348,11 +371,12 @@ export const useStore = create<State>()(
         const xp = lines.reduce((a, l) => a + l.xp, 0)
         const legendary = crownUp && crowns >= 3
 
-        // Grown-ups only collect weekly league XP
+        // Family members collect km for the family trip; brothers and sisters also their own stamps
         if (s.activeMember) {
-          set({ members: s.members.map((m) => (m.id === s.activeMember ? { ...m, weekXp: m.weekXp + xp } : m)) })
+          set({ members: s.members.map((m) => (m.id === s.activeMember ? { ...m, weekXp: m.weekXp + xp, ...(who.own ? { nodes } : {}) } : m)) })
+          const own = who.own ? { nodeDone, crowns, crownUp, legendary, unitPassed } : { nodeDone: false, crowns: 0, crownUp: false, legendary: false, unitPassed: false }
           return {
-            xp, lines, gems: 0, stars, acc, perfect, nodeDone: false, crowns: 0, crownUp: false, legendary: false, unitPassed: false, levelUp: false,
+            xp, lines, gems: 0, stars, acc, perfect, ...own, levelUp: false,
             goalReached: false, newDay: false, daysPlayed: s.daysPlayed, milestone: 0, newStickers: [], setsCompleted: [], newMedals: [],
             questsBefore: 0, questsAfter: 0, adult: true,
           }
@@ -368,13 +392,16 @@ export const useStore = create<State>()(
           g.total += p.total
           g.lastPlayed = todayKey()
           g.history = [...g.history, acc].slice(-5)
-          if (p.kind === 'practice' && p.level === g.level) {
+          // after a move to another stage the saved level may lie outside of it
+          const now = clampLevel(g.level, s.grade)
+          if (p.kind === 'practice' && p.level === now) {
+            g.level = now
             const last2 = g.history.slice(-2)
-            if (g.level < 3 && last2.length === 2 && last2.every((a) => a >= 0.85)) {
+            if (g.level < lastLevel(s.grade) && last2.length === 2 && last2.every((a) => a >= 0.85)) {
               g.level += 1
               g.history = []
               levelUp = true
-            } else if (g.level > 1 && last2.length === 2 && last2.every((a) => a < 0.4)) {
+            } else if (g.level > firstLevel(s.grade) && last2.length === 2 && last2.every((a) => a < 0.4)) {
               g.level -= 1
               g.history = []
             }
@@ -428,8 +455,18 @@ export const useStore = create<State>()(
       openChest: (nodeId) => {
         get().rollDay()
         const s = get()
-        if (s.nodes[nodeId]?.done || s.activeMember) return { xp: 0, gems: 0, stickers: [], setsCompleted: [] }
-        const base: Data = { ...s, nodes: { ...s.nodes, [nodeId]: { stars: 3, acc: 1, done: true, plays: 1, crowns: 1 } }, daily: { ...s.daily, chests: s.daily.chests + 1 } }
+        const none = { xp: 0, gems: 0, stickers: [], setsCompleted: [] }
+        const who = player(s)
+        const opened: NodeProgress = { stars: 3, acc: 1, done: true, plays: 1, crowns: 1 }
+        if (who.own && who.member) {
+          // a brother's or sister's bag holds km for the family trip; chestnuts and stickers stay the child's
+          if (who.nodes[nodeId]?.done) return none
+          const nodes = { ...who.nodes, [nodeId]: opened }
+          set({ members: s.members.map((m) => (m.id === s.activeMember ? { ...m, nodes, weekXp: m.weekXp + CHEST_XP } : m)) })
+          return { ...none, xp: CHEST_XP }
+        }
+        if (s.nodes[nodeId]?.done || s.activeMember) return none
+        const base: Data = { ...s, nodes: { ...s.nodes, [nodeId]: opened }, daily: { ...s.daily, chests: s.daily.chests + 1 } }
         const { patch, newStickers, setsCompleted } = gain(base, { xp: CHEST_XP, gems: CHEST_GEMS, stickers: 1 })
         const after = { ...base, ...patch }
         const md = medals(after)
@@ -469,7 +506,8 @@ export const useStore = create<State>()(
       },
       setOutfit: (outfit) => set({ outfit }),
       setTheme: (theme) => set({ theme }),
-      addMember: (name, avatar) => set((s) => ({ members: [...s.members, { id: String(Date.now()), name, avatar, weekXp: 0 }].slice(0, 3) })),
+      addMember: (name, avatar, grade) => set((s) => ({ members: [...s.members, { id: String(Date.now()), name, avatar, weekXp: 0, grade }].slice(0, 3) })),
+      setMemberGrade: (id, grade) => set((s) => ({ members: s.members.map((m) => (m.id === id ? { ...m, grade } : m)) })),
       removeMember: (id) => set((s) => ({ members: s.members.filter((m) => m.id !== id), activeMember: s.activeMember === id ? '' : s.activeMember })),
       setActiveMember: (activeMember) => set({ activeMember }),
       // keeps the parent's language and voice choice
@@ -516,6 +554,8 @@ export const useStore = create<State>()(
           weekKey: (p.weekKey as string) ?? weekKey(),
           // v4: one language instead of German + Italian side by side
           lang: p.lang === 'it' ? 'it' : 'de',
+          // v6: school stages; everyone who played before was in the Vorschule
+          grade: isGrade(p.grade) ? p.grade : 0,
         }
         delete (migrated as Partial<Data> & { bilingual?: boolean }).bilingual
         // v5: no streak that can break, no streak protection, no weekly winner
@@ -547,14 +587,18 @@ export function statsFor(games: Record<string, GameStats>, id: string): GameStat
   return games[id] ?? emptyStats()
 }
 
-/** Path status: which node is the current one, which are unlocked. */
-export function pathStatus(nodes: Record<string, NodeProgress>) {
-  let currentIndex = ALL_NODES.length
-  for (let i = 0; i < ALL_NODES.length; i++) {
-    if (!nodes[ALL_NODES[i].node.id]?.done) {
+/** Practice level of a game within a stage (the saved level may come from another one). */
+export const practiceLevel = (games: Record<string, GameStats>, id: string, grade: Grade) => clampLevel(statsFor(games, id).level, grade)
+
+/** Status of a stage's lines: which stop is the current one, which are unlocked (positions within the stage). */
+export function pathStatus(nodes: Record<string, NodeProgress>, grade: Grade) {
+  const all = nodesOf(grade)
+  let currentIndex = all.length
+  for (let i = 0; i < all.length; i++) {
+    if (!nodes[all[i].node.id]?.done) {
       currentIndex = i
       break
     }
   }
-  return { currentIndex, isUnlocked: (i: number) => i <= currentIndex, isDone: (id: string) => !!nodes[id]?.done }
+  return { total: all.length, currentIndex, isUnlocked: (i: number) => i <= currentIndex, isDone: (id: string) => !!nodes[id]?.done }
 }

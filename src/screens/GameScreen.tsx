@@ -5,7 +5,8 @@ import { stopTitle } from '../components/stopTitle'
 import { RewardsScreen } from '../components/RewardsScreen'
 import { gameById, GAMES } from '../games'
 import type { BuildCtx } from '../games/types'
-import { ALL_NODES, findNode, lessonsOf, UNITS, unitById } from '../data/path'
+import { ALL_NODES, findNode, lessonsOf, lineNumber, unitById } from '../data/path'
+import { starsOf } from '../data/grades'
 import { todaysQuests, useStore, type LessonResult, type Src } from '../lib/store'
 import { stopSpeech } from '../lib/speech'
 import { shuffle, todayKey } from '../lib/util'
@@ -64,7 +65,7 @@ function ticketFor(launch: Launch): Ticket {
   return {
     ...stopTitle(entry.node),
     color: entry.unit.color,
-    line: UNITS.indexOf(entry.unit) + 1,
+    line: lineNumber(entry.unit),
     stamps: true,
     nextStop: after && after.unit === entry.unit && after.node.kind !== 'chest' ? stopTitle(after.node).title : undefined,
   }
@@ -104,7 +105,7 @@ export function GameScreen({ launch, onHome }: { launch: Launch; onHome: () => v
 
   if (step === 'end' && result) {
     const g = GAMES.find((x) => x.id === built.gameId)
-    const levelUpText = g && result.levelUp ? `⬆️ ${g.emoji} ${t(g.title, g.titleIt)}: ${t('neue Stufe', 'nuovo livello')} ${'⭐'.repeat(s.games[g.id]?.level ?? 1)}` : undefined
+    const levelUpText = g && result.levelUp ? `⬆️ ${g.emoji} ${t(g.title, g.titleIt)}: ${t('neue Stufe', 'nuovo livello')} ${'⭐'.repeat(starsOf(s.games[g.id]?.level ?? 1))}` : undefined
     const member = s.members.find((m) => m.id === s.activeMember)
     return <EndScreen result={result} ticket={ticketFor(launch)} levelUpText={levelUpText} playerName={member?.name} onNext={() => afterEnd(result)} />
   }

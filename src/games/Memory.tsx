@@ -4,20 +4,42 @@ import type { GameProps } from '../components/ChoiceGame'
 import { Mascot } from '../components/Mascot'
 import { LessonShell } from '../components/LessonShell'
 import { speak } from '../lib/speech'
-import { t } from '../lib/i18n'
+import { getLang, t } from '../lib/i18n'
+import { OPPOSITES } from '../data/school/grammar'
+import { gradeOfLevel, starsOf } from '../data/grades'
 import { wordOf } from './types'
 import { sfx } from '../lib/sfx'
 import { WORDS } from '../data/words'
-import { pickN, shuffle } from '../lib/util'
+import { drawUnique, pickN, randInt, shuffle } from '../lib/util'
 
-type Card = { id: number; word: (typeof WORDS)[number]; flipped: boolean; matched: boolean }
+/** Two cards with the same `pair` belong together. Written words are read by the child, so they have no `say`. */
+type Face = { pair: string; face: string; text?: boolean; say?: string; label: string }
+type Card = Face & { id: number; flipped: boolean; matched: boolean }
+
+function faces(level: number, pairs: number): Face[] {
+  const grade = gradeOfLevel(level)
+  if (grade === 2) return pickN(OPPOSITES[getLang()], pairs).flatMap((o) => o.map((w) => ({ pair: o[0], face: w, text: true, label: w })))
+  if (grade === 3) {
+    // every result only once, so each sum has exactly one partner
+    const sums = drawUnique(pairs, () => [randInt(2, 9), randInt(2, 9)] as const, ([a, b]) => String(a * b), 200)
+    return sums.flatMap(([a, b]) => [
+      { pair: String(a * b), face: t(`${a} · ${b}`, `${a} × ${b}`), text: true, say: t(`${a} mal ${b}`, `${a} per ${b}`), label: t(`${a} mal ${b}`, `${a} per ${b}`) },
+      { pair: String(a * b), face: String(a * b), text: true, say: String(a * b), label: String(a * b) },
+    ])
+  }
+  const pool = grade === 1 ? WORDS.filter((w) => wordOf(w).length <= 6) : WORDS
+  return pickN(pool, pairs).flatMap((w): Face[] => {
+    const pic = { pair: w.de, face: w.emoji, say: wordOf(w), label: wordOf(w) }
+    return [pic, grade === 1 ? { pair: w.de, face: wordOf(w), text: true, label: wordOf(w) } : pic]
+  })
+}
 
 export default function Memory({ level, onFinish, onClose }: GameProps) {
-  const pairs = level === 1 ? 4 : level === 2 ? 6 : 8
+  const pairs = [4, 6, 8][starsOf(level) - 1]
+  const task = [t('Welche zwei Bilder sind gleich?', 'Quali due immagini sono uguali?'), t('Welches Wort passt zu welchem Bild?', 'Quale parola va con quale figura?'), t('Was ist das Gegenteil?', 'Qual è il contrario?'), t('Welche Aufgabe passt zu welchem Ergebnis?', 'Quale calcolo va con quale risultato?')][gradeOfLevel(level)]
   const cards0 = useMemo<Card[]>(() => {
-    const ws = pickN(WORDS, pairs)
-    return shuffle(ws.flatMap((w) => [w, w])).map((w, i) => ({ id: i, word: w, flipped: false, matched: false }))
-  }, [pairs])
+    return shuffle(faces(level, pairs)).map((f, i) => ({ ...f, id: i, flipped: false, matched: false }))
+  }, [level, pairs])
   const [cards, setCards] = useState(cards0)
   const [open, setOpen] = useState<number[]>([])
   const [moves, setMoves] = useState(0)
@@ -33,7 +55,7 @@ export default function Memory({ level, onFinish, onClose }: GameProps) {
   }, [])
 
   useEffect(() => {
-    const tm = window.setTimeout(() => speak(t('Finde die Paare! Welche zwei Bilder sind gleich?', 'Trova le coppie! Quali due immagini sono uguali?')), 300)
+    const tm = window.setTimeout(() => speak(`${t('Finde die Paare!', 'Trova le coppie!')} ${task}`), 300)
     timers.current.push(tm)
     const list = timers.current
     return () => list.forEach(clearTimeout)
@@ -46,15 +68,15 @@ export default function Memory({ level, onFinish, onClose }: GameProps) {
     sfx.tap()
     const next = cards.map((c, k) => (k === i ? { ...c, flipped: true } : c))
     setCards(next)
-    const w = cards[i].word
-    speak(wordOf(w))
+    const say = cards[i].say
+    if (say) speak(say)
     const o = [...open, i]
     setOpen(o)
     if (o.length < 2) return
     const totalMoves = moves + 1
     setMoves(totalMoves)
     const [a, b] = o
-    if (next[a].word.de === next[b].word.de) {
+    if (next[a].pair === next[b].pair) {
       const matched = next.map((c, k) => (k === a || k === b ? { ...c, matched: true } : c))
       setCards(matched)
       setOpen([])
@@ -85,8 +107,8 @@ export default function Memory({ level, onFinish, onClose }: GameProps) {
       <div className="q">
         <div className="q-head">
           <Mascot mood={done ? 'cheer' : 'normal'} size={56} />
-          <button className="bubble" onClick={() => speak(t('Finde die Paare!', 'Trova le coppie!'))}>
-            <div className="bubble-de">{t('Finde die Paare!', 'Trova le coppie!')}</div>
+          <button className="bubble" onClick={() => speak(`${t('Finde die Paare!', 'Trova le coppie!')} ${task}`)}>
+            <div className="bubble-de">{t('Finde die Paare!', 'Trova le coppie!')}{level > 3 && ` ${task}`}</div>
             <span className="bubble-speaker">🔊</span>
           </button>
         </div>
@@ -96,10 +118,10 @@ export default function Memory({ level, onFinish, onClose }: GameProps) {
               key={c.id}
               className={'card' + (c.flipped || c.matched ? ' open' : '') + (c.matched ? ' matched' : '')}
               onClick={() => flip(i)}
-              aria-label={c.flipped || c.matched ? wordOf(c.word) : t('Karte', 'Carta')}
+              aria-label={c.flipped || c.matched ? c.label : t('Karte', 'Carta')}
             >
               <span className="card-front">❓</span>
-              <span className="card-back">{c.word.emoji}</span>
+              <span className={'card-back' + (c.text ? ' txt' : '') + (c.text && c.face.length > 6 ? ' long' : '')}>{c.face}</span>
             </button>
           ))}
         </div>

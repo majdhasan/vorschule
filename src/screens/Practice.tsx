@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { AREAS, GAMES, type Area, type Game } from '../games'
-import { capReached, statsFor, useStore } from '../lib/store'
+import { gamesOf } from '../data/path'
+import { firstLevel, starsOf } from '../data/grades'
+import { capReached, player, practiceLevel, useStore } from '../lib/store'
 import { speak } from '../lib/speech'
 import { t, tr } from '../lib/i18n'
 import { Sheet } from '../components/Sheet'
@@ -17,17 +19,21 @@ export function Practice({ onLesson }: Props) {
   const [level, setLevel] = useState(1)
   const [listen, setListen] = useState(false)
   const capped = capReached(s)
-  const mistakes = s.mistakes.filter((m) => GAMES.find((g) => g.id === m.g)?.build).length
+  const { own, grade } = player(s)
+  const stageGames = GAMES.filter((g) => gamesOf(grade).has(g.id))
+  // a brother or sister has no saved practice level: they start at the first one of their stage
+  const levelOf = (id: string) => (own ? firstLevel(grade) : practiceLevel(s.games, id, grade))
+  const mistakes = own ? 0 : s.mistakes.filter((m) => GAMES.find((g) => g.id === m.g)?.build).length
 
   const open = (g: Game) => {
     setSel(g)
-    setLevel(statsFor(s.games, g.id).level)
+    setLevel(levelOf(g.id))
     setListen(false)
     speak(t(g.title, g.titleIt))
   }
   const chooseLevel = (l: number) => {
     setLevel(l)
-    speak(`${t('Stufe', 'Livello')} ${l}: ${tr(LEVEL_WORD)[l]}`)
+    speak(`${t('Stufe', 'Livello')} ${starsOf(l)}: ${tr(LEVEL_WORD)[starsOf(l)]}`)
   }
 
   return (
@@ -67,13 +73,12 @@ export function Practice({ onLesson }: Props) {
             {AREAS[area].emoji} {tr(AREAS[area])}
           </h2>
           <div className="grid">
-            {GAMES.filter((g) => g.area === area).map((g) => {
-              const st = statsFor(s.games, g.id)
+            {stageGames.filter((g) => g.area === area).map((g) => {
               return (
                 <button key={g.id} className="game-card" style={{ ['--c' as string]: g.color } as React.CSSProperties} onClick={() => open(g)}>
                   <span className="game-emoji">{g.emoji}</span>
                   <span className="game-title">{t(g.title, g.titleIt)}</span>
-                  <span className="game-meta">{'⭐'.repeat(st.level)}</span>
+                  <span className="game-meta">{'⭐'.repeat(starsOf(levelOf(g.id)))}</span>
                 </button>
               )
             })}
@@ -88,13 +93,14 @@ export function Practice({ onLesson }: Props) {
               {sel.emoji} {t(sel.title, sel.titleIt)}
             </div>
             <div className="level-chips" role="radiogroup" aria-label={t('Stufe', 'Livello')}>
-              {[1, 2, 3].map((l) => (
-                <button key={l} role="radio" aria-checked={l === level} aria-label={`${t('Stufe', 'Livello')} ${l}`} className={'chip' + (l === level ? ' on' : '')} onClick={() => chooseLevel(l)}>
-                  {'⭐'.repeat(l)}
+              {[0, 1, 2].map((i) => firstLevel(grade) + i).map((l) => (
+                <button key={l} role="radio" aria-checked={l === level} aria-label={`${t('Stufe', 'Livello')} ${starsOf(l)}`} className={'chip' + (l === level ? ' on' : '')} onClick={() => chooseLevel(l)}>
+                  {'⭐'.repeat(starsOf(l))}
                 </button>
               ))}
             </div>
-            {sel.build && (
+            {/* listening only makes sense where everything is read aloud: the Vorschule games */}
+            {sel.build && grade === 0 && (
               <button className={'listen-toggle' + (listen ? ' on' : '')} onClick={() => { setListen(!listen); speak(listen ? t('Mit Text', 'Con il testo') : t('Nur hören! Ohne Text.', 'Solo ascolto! Senza testo.')) }} aria-pressed={listen}>
                 🎧 {t('Nur hören', 'Solo ascolto')} {listen ? '✓' : ''}
               </button>

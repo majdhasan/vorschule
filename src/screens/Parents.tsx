@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { GAMES } from '../games'
 import { AVATARS } from '../data/misc'
-import { statsFor, useStore } from '../lib/store'
+import { gamesOf } from '../data/path'
+import { GRADES, isGrade, starsOf, type Grade } from '../data/grades'
+import { practiceLevel, statsFor, useStore } from '../lib/store'
 import { setPreferredVoice, speak, stopSpeech, voicesFor, type VoiceInfo } from '../lib/speech'
 import { t, tr, type Lang } from '../lib/i18n'
 import { addDays, todayKey } from '../lib/util'
+import { SchoolTips } from '../components/SchoolTips'
 import { exportBackup, restoreBackup, type RestoreError } from '../lib/backup'
 
 const WD = { de: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], it: ['Do', 'Lu', 'Ma', 'Me', 'Gi', 'Ve', 'Sa'] }
@@ -30,6 +33,12 @@ export function Parents() {
   }, [s.lang])
   const [memberName, setMemberName] = useState('')
   const [memberAvatar, setMemberAvatar] = useState('👩')
+  const [memberGrade, setMemberGrade] = useState<Grade | null>(null)
+  // a schoolchild starts with a child's face, a grown-up with a grown-up's
+  const pickMemberGrade = (g: Grade | null) => {
+    setMemberGrade(g)
+    setMemberAvatar(g === null ? '👩' : '🧒')
+  }
   const fileRef = useRef<HTMLInputElement>(null)
   const [backupMsg, setBackupMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -119,6 +128,22 @@ export function Parents() {
               <button className="btn secondary small" onClick={() => s.setName(name.trim())}>{t('Speichern', 'Salva')}</button>
             </span>
           </label>
+          <div className="prow wrap">
+            <span>{t('Klasse', 'Classe')}</span>
+            <span className="seg small grade-seg" role="radiogroup" aria-label={t('Klasse', 'Classe')}>
+              {GRADES.map((g) => (
+                <button key={g.id} role="radio" aria-checked={s.grade === g.id} className={s.grade === g.id ? 'on' : ''} onClick={() => s.setGrade(g.id)}>
+                  {t(...g.label)}
+                </button>
+              ))}
+            </span>
+          </div>
+          <p className="muted small-print">
+            {t(
+              'Jede Klasse hat ihre eigenen Linien und Aufgaben. Beim Wechseln geht nichts verloren: Stempel, Kastanien und Sticker bleiben, und man kann jederzeit zurück.',
+              'Ogni classe ha le sue linee e i suoi esercizi. Cambiando non si perde nulla: timbri, castagne e adesivi restano e si può sempre tornare indietro.',
+            )}
+          </p>
           <label className="prow">
             <span>{t('Sprachausgabe', 'Voce')}</span>
             <input type="checkbox" checked={s.sound} onChange={(e) => s.setSound(e.target.checked)} />
@@ -154,14 +179,20 @@ export function Parents() {
           <h3>🧺 {t('Familien-Ausflug', 'Gita di famiglia')}</h3>
           <p className="muted">
             {t(
-              'Bis zu drei Erwachsene oder Geschwister fahren mit. Alle Kilometer zählen für den gemeinsamen Wochen-Ausflug – der Weg des Kindes bleibt unverändert.',
-              'Fino a tre adulti o fratelli viaggiano con Berli. Tutti i chilometri contano per la gita settimanale insieme – il percorso del bambino non cambia.',
+              'Bis zu drei Erwachsene oder Geschwister fahren mit. Geschwister bekommen eigene Linien und Stempel für ihre Klasse, Erwachsene fahren auf den Linien des Kindes mit. Alle Kilometer zählen für den gemeinsamen Wochen-Ausflug – der Weg des Kindes bleibt unverändert.',
+              'Fino a tre adulti o fratelli viaggiano con Berli. I fratelli hanno linee e timbri propri per la loro classe, gli adulti viaggiano sulle linee del bambino. Tutti i chilometri contano per la gita settimanale insieme – il percorso del bambino non cambia.',
             )}
           </p>
           {s.members.map((m) => (
-            <div className="prow" key={m.id}>
+            <div className="prow wrap member-row" key={m.id}>
               <span>{m.avatar} {m.name} · {m.weekXp} km</span>
               <span className="prow-right">
+                <select className="input member-regrade" value={isGrade(m.grade) ? m.grade : ''} onChange={(e) => s.setMemberGrade(m.id, e.target.value === '' ? null : (Number(e.target.value) as Grade))} aria-label={t(`Klasse von ${m.name}`, `Classe di ${m.name}`)}>
+                  <option value="">{t('Erwachsen', 'Adulto')}</option>
+                  {GRADES.map((g) => (
+                    <option key={g.id} value={g.id}>{t(...g.label)}</option>
+                  ))}
+                </select>
                 <button className={'btn small ' + (s.activeMember === m.id ? 'correct' : 'secondary')} onClick={() => s.setActiveMember(s.activeMember === m.id ? '' : m.id)}>
                   {s.activeMember === m.id ? t('✓ spielt', '✓ gioca') : t('Jetzt spielen', 'Gioca ora')}
                 </button>
@@ -171,14 +202,20 @@ export function Parents() {
           ))}
           {s.members.length < 3 && (
             <div className="prow wrap">
+              <select className="input member-grade-pick" value={memberGrade ?? ''} onChange={(e) => pickMemberGrade(e.target.value === '' ? null : (Number(e.target.value) as Grade))} aria-label={t('Klasse des neuen Mitglieds', 'Classe del nuovo membro')}>
+                <option value="">{t('Erwachsen – fährt beim Kind mit', 'Adulto – viaggia con il bambino')}</option>
+                {GRADES.map((g) => (
+                  <option key={g.id} value={g.id}>{t(...g.label)}</option>
+                ))}
+              </select>
               <span className="avatar-pick">
-                {AVATARS.slice(3).map((av) => (
+                {(memberGrade === null ? AVATARS.slice(3) : AVATARS).map((av) => (
                   <button key={av} className={memberAvatar === av ? 'on' : ''} onClick={() => setMemberAvatar(av)} aria-label={av}>{av}</button>
                 ))}
               </span>
               <span className="prow-right">
                 <input className="input" value={memberName} onChange={(e) => setMemberName(e.target.value)} placeholder={t('z. B. Mama', 'per es. Mamma')} />
-                <button className="btn secondary small" disabled={!memberName.trim()} onClick={() => { s.addMember(memberName.trim(), memberAvatar); setMemberName('') }}>+</button>
+                <button className="btn secondary small" disabled={!memberName.trim()} onClick={() => { s.addMember(memberName.trim(), memberAvatar, memberGrade); setMemberName(''); pickMemberGrade(null) }}>+</button>
               </span>
             </div>
           )}
@@ -280,13 +317,13 @@ export function Parents() {
               </tr>
             </thead>
             <tbody>
-              {GAMES.map((g) => {
+              {GAMES.filter((g) => gamesOf(s.grade).has(g.id) || statsFor(s.games, g.id).plays > 0).map((g) => {
                 const st = statsFor(s.games, g.id)
                 const acc = st.total ? Math.round((st.correct / st.total) * 100) : null
                 return (
                   <tr key={g.id}>
                     <td>{g.emoji} {t(g.title, g.titleIt)}<div className="skill">{t(g.skill, g.skillIt)}</div></td>
-                    <td>{'⭐'.repeat(st.level)}</td>
+                    <td>{'⭐'.repeat(starsOf(practiceLevel(s.games, g.id, s.grade)))}</td>
                     <td>{st.plays}</td>
                     <td className={acc === null ? '' : acc >= 80 ? 'good' : acc >= 50 ? 'mid' : 'bad'}>{acc === null ? '–' : `${acc}%`}</td>
                     <td className="muted nowrap">{st.lastPlayed ? st.lastPlayed.slice(8, 10) + '.' + st.lastPlayed.slice(5, 7) + '.' : '–'}</td>
@@ -299,23 +336,7 @@ export function Parents() {
 
         <section className="pcard">
           <h3>{t('Was die Schule in Berlin erwartet', 'Cosa si aspetta la scuola a Berlino')}</h3>
-          {s.lang === 'de' ? (
-            <ul className="tips">
-              <li><b>Sprache:</b> Reime erkennen, Silben klatschen, Anlaute hören, den eigenen Namen schreiben.</li>
-              <li><b>Mathe:</b> Bis 10 (besser 20) zählen, Mengen vergleichen, Formen benennen, einfache Muster.</li>
-              <li><b>Motorik:</b> Stift richtig halten, nachspuren, schneiden – hier hilft „Nachspuren“ und echtes Malen auf Papier.</li>
-              <li><b>Selbstständigkeit:</b> Schulweg üben, Schulranzen packen, Hand heben, bis 112 wissen.</li>
-              <li><b>Mehrsprachig?</b> Die Sprache der App lässt sich oben jederzeit umstellen. Jeden Tag 10 Minuten reichen.</li>
-            </ul>
-          ) : (
-            <ul className="tips">
-              <li><b>Lingua:</b> riconoscere le rime, battere le sillabe, sentire la prima lettera, scrivere il proprio nome.</li>
-              <li><b>Matematica:</b> contare fino a 10 (meglio 20), confrontare quantità, nominare le forme, sequenze semplici.</li>
-              <li><b>Motricità:</b> tenere bene la matita, ripassare, ritagliare – aiutano „Ripassare“ e disegnare su carta.</li>
-              <li><b>Autonomia:</b> provare la strada per la scuola, preparare lo zaino, alzare la mano, conoscere il 112.</li>
-              <li><b>Bilingue?</b> La scuola a Berlino è in tedesco: la lingua dell'app si cambia qui sopra in ogni momento. Bastano 10 minuti al giorno.</li>
-            </ul>
-          )}
+          <SchoolTips grade={s.grade} lang={s.lang} />
         </section>
 
         <section className="pcard">

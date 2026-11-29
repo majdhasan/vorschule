@@ -1,5 +1,7 @@
 import type { Round } from '../components/ChoiceGame'
 import { BERLIN, SCHULWEG, type Quiz } from '../data/berlin'
+import { GERMANY, MORE_BERLIN, NATURE } from '../data/school/world'
+import { gradeOfLevel } from '../data/grades'
 import { getLang } from '../lib/i18n'
 import { shuffle } from '../lib/util'
 import { pickFocus, type Builder } from './types'
@@ -34,5 +36,7 @@ function toRounds(qs: Quiz[], focus: string[] | undefined, count: number): Round
   })
 }
 
-export const buildBerlin: Builder = (_level, { focus, count = 6 }) => toRounds(BERLIN, focus, count)
+/** Berlin, then more of Berlin, then Germany */
+export const buildBerlin: Builder = (level, { focus, count = 6 }) => toRounds([BERLIN, BERLIN, MORE_BERLIN, GERMANY][gradeOfLevel(level)], focus, count)
+export const buildNature: Builder = (level, { focus, count = 6 }) => toRounds(NATURE[gradeOfLevel(level)] ?? NATURE[1], focus, count)
 export const buildSchulweg: Builder = (_level, { focus, count = 6 }) => toRounds(SCHULWEG, focus, count)

@@ -1,5 +1,6 @@
-import { UNITS, type PathNode, type Unit } from '../data/path'
-import { nodePlayLevel, pathStatus, useStore } from '../lib/store'
+import { lineNumber, type PathNode, type Unit } from '../data/path'
+import { starsOf } from '../data/grades'
+import { nodePlayLevel, pathStatus, type NodeProgress } from '../lib/store'
 import { t } from '../lib/i18n'
 import type { Launch } from '../screens/GameScreen'
 import { Sheet } from './Sheet'
@@ -9,19 +10,18 @@ import { stopTitle } from './stopTitle'
 
 export type StopSel = { node: PathNode; unit: Unit; index: number }
 
-type Props = { sel: StopSel | null; status: ReturnType<typeof pathStatus>; capped: boolean; onClose: () => void; onStart: (l: Launch) => void }
+type Props = { sel: StopSel | null; nodes: Record<string, NodeProgress>; status: ReturnType<typeof pathStatus>; capped: boolean; onClose: () => void; onStart: (l: Launch) => void }
 
 /** Details for a stop: what is played there, its stamps and the big start button. */
-export function StopSheet({ sel, status, capped, onClose, onStart }: Props) {
-  const nodes = useStore((s) => s.nodes)
+export function StopSheet({ sel, nodes, status, capped, onClose, onStart }: Props) {
   if (!sel) return null
   const { node, unit } = sel
   const unlocked = status.isUnlocked(sel.index)
-  const number = UNITS.indexOf(unit) + 1
+  const number = lineNumber(unit)
   const vars = { ['--c' as string]: unit.color } as React.CSSProperties
 
   if (node.kind === 'chest') {
-    const last = number === UNITS.length
+    const last = !!unit.cone
     return (
       <Sheet open onClose={onClose} light>
         <div className="stop-sheet" style={vars}>
@@ -63,7 +63,7 @@ export function StopSheet({ sel, status, capped, onClose, onStart }: Props) {
           <span className="stop-emoji">{emoji}</span>
           <div>
             <div className="stop-sheet-kicker">
-              {t('Linie', 'Linea')} {number} · <span aria-label={t(`Stufe ${level}`, `Livello ${level}`)}>{'⭐'.repeat(level)}</span>
+              {t('Linie', 'Linea')} {number} · <span aria-label={t(`Stufe ${starsOf(level)}`, `Livello ${starsOf(level)}`)}>{'⭐'.repeat(starsOf(level))}</span>
             </div>
             <h2 className="stop-sheet-title">{title}</h2>
           </div>

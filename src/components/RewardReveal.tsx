@@ -28,6 +28,8 @@ export function ChestReveal({ open, title, emoji = <PaperBag size={140} />, cone
     sfx.chest()
     confetti({ particleCount: 160, spread: 100, origin: { y: 0.45 }, disableForReducedMotion: true })
     const st = r.stickers.map((id) => stickerById(id)).filter((x) => !!x).map((x) => t(x.de, x.it))
+    // a brother's or sister's bag holds km only
+    if (!r.gems && !st.length) return void speak(t(`Wow! ${r.xp} Kilometer für den Familien-Ausflug!`, `Wow! ${r.xp} chilometri per la gita di famiglia!`))
     speak(
       t(
         `Wow! ${r.gems ? `${r.gems} Kastanien` : ''}${st.length ? ` und der Sticker ${st.join(' und ')}` : ''}!`,

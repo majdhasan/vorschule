@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { UNITS, type PathNode, type Unit } from '../data/path'
+import { unitsOf, type PathNode, type Unit } from '../data/path'
+import { gradeInfo } from '../data/grades'
 import { THEMES } from '../data/misc'
 import { gameById } from '../games'
-import { capReached, daysInfo, nodePlayLevel, pathStatus, todaysQuests, useStore } from '../lib/store'
+import { capReached, daysInfo, nodePlayLevel, pathStatus, player, todaysQuests, useStore } from '../lib/store'
 import { speak } from '../lib/speech'
 import { count, daysText, t } from '../lib/i18n'
 import { readableDark, tint, todayKey } from '../lib/util'
@@ -23,7 +24,6 @@ type Props = { onLesson: (l: Launch) => void }
 const KM1: [string, string] = ['einen Kilometer', 'un chilometro']
 const KM: [string, string] = ['Kilometer', 'chilometri']
 const EMPTY = { xp: 0, gems: 0, stickers: [], setsCompleted: [] }
-const LAST_UNIT = UNITS[UNITS.length - 1].id
 
 // Scroll position when a lesson was started; on return we restore it and glide to the new current stop.
 let savedScroll: number | null = null
@@ -31,9 +31,11 @@ let savedScroll: number | null = null
 export function Path({ onLesson }: Props) {
   const s = useStore()
   useEffect(() => s.rollDay(), []) // eslint-disable-line react-hooks/exhaustive-deps
-  const status = useMemo(() => pathStatus(s.nodes), [s.nodes])
+  const { member, own, grade, nodes } = player(s)
+  const units = useMemo(() => unitsOf(grade), [grade])
+  const status = useMemo(() => pathStatus(nodes, grade), [nodes, grade])
   const [sel, setSel] = useState<StopSel | null>(null)
-  const [chest, setChest] = useState<string | null>(null)
+  const [chest, setChest] = useState<Unit | null>(null)
   const [sheet, setSheet] = useState<null | 'quests' | 'league' | 'claim'>(null)
   const [away, setAway] = useState<null | 'up' | 'down'>(null)
   const currentRef = useRef<HTMLLIElement>(null)
@@ -43,9 +45,8 @@ export function Path({ onLesson }: Props) {
   const questsDone = quests.filter((q) => q.done).length
   const claimable = questsDone === quests.length && s.questClaimDay !== todayKey() && !s.activeMember
   const theme = THEMES.find((t) => t.id === s.theme) ?? THEMES[0]
-  const member = s.members.find((m) => m.id === s.activeMember)
 
-  const unitStarts = UNITS.reduce<number[]>((acc, _u, i) => [...acc, i === 0 ? 0 : acc[i - 1] + UNITS[i - 1].nodes.length], [])
+  const unitStarts = units.reduce<number[]>((acc, _u, i) => [...acc, i === 0 ? 0 : acc[i - 1] + units[i - 1].nodes.length], [])
 
   // --- auto-scroll to where the child left off ---
   const scrollToCurrent = (smooth: boolean) => currentRef.current?.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' })
@@ -65,7 +66,7 @@ export function Path({ onLesson }: Props) {
     const io = new IntersectionObserver(([e]) => setAway(e.isIntersecting ? null : e.boundingClientRect.top < 0 ? 'up' : 'down'), { rootMargin: '-80px 0px -100px 0px' })
     io.observe(el)
     return () => io.disconnect()
-  }, [status.currentIndex])
+  }, [status.currentIndex, grade])
 
   const start = (l: Launch) => {
     savedScroll = window.scrollY
@@ -79,10 +80,10 @@ export function Path({ onLesson }: Props) {
       return
     }
     if (node.kind === 'chest') {
-      const cone = unit.id === LAST_UNIT
+      const cone = unit.cone
       if (status.isDone(node.id)) return void speak(cone ? t('Deine Schultüte hast du schon geöffnet.', 'Hai già aperto il tuo cono della scuola.') : t('Diese Wundertüte hast du schon geöffnet.', 'Hai già aperto questo sacchetto a sorpresa.'))
-      if (s.activeMember) return void speak(t('Die Überraschung darf nur das Kind öffnen.', 'Solo il bambino può aprire la sorpresa.'))
-      setChest(node.id)
+      if (member && !own) return void speak(t('Die Überraschung darf nur das Kind öffnen.', 'Solo il bambino può aprire la sorpresa.'))
+      setChest(unit)
       return
     }
     if (node.kind === 'review') speak(t('Das große Quiz! Alle Spiele dieser Linie gemischt.', 'Il grande quiz! Tutti i giochi di questa linea mescolati.'))
@@ -96,7 +97,7 @@ export function Path({ onLesson }: Props) {
   /** The big button on the current stop starts right away (no sheet in between). */
   const startStop = (node: PathNode) => {
     if (node.kind === 'chest') return
-    const level = nodePlayLevel(node, s.nodes[node.id])
+    const level = nodePlayLevel(node, nodes[node.id])
     start({ kind: 'node', nodeId: node.id, gameId: node.kind === 'review' ? 'review' : node.game, level })
   }
 
@@ -108,7 +109,7 @@ export function Path({ onLesson }: Props) {
     ? t(`Familien-Ausflug: Zusammen seid ihr diese Woche ${count(tripKm, KM1, KM)} gefahren. Noch ${count(trip.next.km - tripKm, KM1, KM)} bis ${trip.next.to[0]}!`, `Gita di famiglia: insieme questa settimana avete fatto ${count(tripKm, KM1, KM)}. Ancora ${count(trip.next.km - tripKm, KM1, KM)} fino ${trip.next.to[1]}!`)
     : t(`Familien-Ausflug: ${count(tripKm, KM1, KM)}! Ihr seid bis an die Ostsee gefahren!`, `Gita di famiglia: ${count(tripKm, KM1, KM)}! Siete arrivati fino al Mar Baltico!`)
   const goalPct = Math.min(1, s.daily.xp / s.dailyGoal)
-  const chestCone = chest === `chest-${LAST_UNIT}`
+  const chestCone = !!chest?.cone
 
   return (
     <div className={'path theme-' + (theme.id || 'standard')}>
@@ -131,6 +132,7 @@ export function Path({ onLesson }: Props) {
         <div className="adult-banner">
           <span>
             {member.avatar} {member.name} {t('spielt gerade', 'sta giocando')}
+            {own && ` · ${t(...gradeInfo(grade).label)}`}
           </span>
           <button className="btn small quiet" onClick={() => s.setActiveMember('')}>
             {t('Zurück zu', 'Torna a')} {s.childName}
@@ -172,9 +174,9 @@ export function Path({ onLesson }: Props) {
         </button>
       </div>
 
-      {UNITS.map((unit, ui) => {
+      {units.map((unit, ui) => {
         const unitStart = unitStarts[ui]
-        const last = unit.id === LAST_UNIT
+        const last = !!unit.cone
         const doneCount = unit.nodes.filter((n) => status.isDone(n.id)).length
         const vars = { ['--c' as string]: unit.color, ['--t' as string]: tint(unit.color, 0.86), ['--sign' as string]: readableDark(unit.color, 4.5) } as React.CSSProperties
         return (
@@ -195,7 +197,7 @@ export function Path({ onLesson }: Props) {
                     node={node}
                     unit={unit}
                     state={state}
-                    crowns={s.nodes[node.id]?.crowns ?? 0}
+                    crowns={nodes[node.id]?.crowns ?? 0}
                     capped={capped}
                     deco={deco}
                     onOpen={() => openStop(node, unit, index)}
@@ -210,7 +212,11 @@ export function Path({ onLesson }: Props) {
 
       <div className="path-end">
         <Mascot mood="happy" size={80} />
-        <p>{t('Bald fahren neue Linien!', 'Presto partiranno nuove linee!')}</p>
+        {status.currentIndex >= status.total && grade < 3 ? (
+          <p>{t('Alle Linien geschafft! Eltern können im Elternbereich die nächste Klasse einstellen.', "Tutte le linee completate! I genitori possono impostare la classe successiva nell'area genitori.")}</p>
+        ) : (
+          <p>{t('Bald fahren neue Linien!', 'Presto partiranno nuove linee!')}</p>
+        )}
       </div>
 
       {away && (
@@ -219,7 +225,7 @@ export function Path({ onLesson }: Props) {
         </button>
       )}
 
-      <StopSheet sel={sel} status={status} capped={capped} onClose={() => setSel(null)} onStart={(l) => { setSel(null); start(l) }} />
+      <StopSheet sel={sel} nodes={nodes} status={status} capped={capped} onClose={() => setSel(null)} onStart={(l) => { setSel(null); start(l) }} />
 
       <Sheet open={sheet === 'quests'} onClose={() => setSheet(null)} light>
         <h2 className="sheet-h">📝 {t('Berlis Heute-Zettel', 'Il foglietto di Berli')}</h2>
@@ -273,7 +279,7 @@ export function Path({ onLesson }: Props) {
             title={chestCone ? t('Du bist an der Schule! Deine Schultüte!', 'Eccoti a scuola! Il tuo cono della scuola!') : t('Eine Wundertüte!', 'Un sacchetto a sorpresa!')}
             emoji={chestCone ? <SchoolCone size={140} /> : undefined}
             cone={chestCone}
-            open={() => s.openChest(chest)}
+            open={() => s.openChest(`chest-${chest.id}`)}
             onDone={() => setChest(null)}
           />
         </div>
