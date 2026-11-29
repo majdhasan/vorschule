@@ -16,7 +16,7 @@ export default defineConfig({
       manifest: {
         start_url: base,
         scope: base,
-        name: 'Berli – Vorschule',
+        name: 'Berli – Vorschule bis 3. Klasse',
         short_name: 'Berli',
         description: 'Spielerisch fit für die Schule – auf Deutsch oder Italienisch',
         lang: 'de',

@@ -1,6 +1,6 @@
-# Berli – Vorschule
+# Berli – Vorschule bis 3. Klasse
 
-Spielerische Schulvorbereitung für ein 6-jähriges Kind in Berlin, auf Deutsch oder Italienisch (Eltern wählen eine Sprache).
+Spielerisches Lernen für Kinder in Berlin, auf Deutsch oder Italienisch (Eltern wählen eine Sprache).
 Läuft als PWA im Browser (iPad, Android-Tablet, Laptop) – alles offline, keine Accounts, keine Werbung, kein Tracking.
 Fortschritt liegt nur im `localStorage` des Geräts.
 
@@ -17,7 +17,12 @@ Auf dem Tablet: Seite öffnen → „Zum Home-Bildschirm hinzufügen“. Danach 
 
 ## Was drin ist
 
-Berli, der Berliner Bär, spricht alle Aufgaben vor (Browser-Sprachausgabe), sodass das Kind noch nicht lesen können muss.
+Berli, der Berliner Bär, spricht alle Vorschul-Aufgaben vor (Browser-Sprachausgabe), sodass das Kind noch nicht lesen können muss.
+
+**Klasse**: Nach dem Namen wird beim ersten Start die Klasse gewählt: Vorschule, 1., 2. oder 3. Klasse (später im
+Elternbereich änderbar). Jede Klasse hat eigene Linien, Spiele und drei eigene Stufen (`src/data/grades.ts`); beim Wechseln
+bleibt der ganze Fortschritt erhalten. Geschwister im Familien-Ausflug bekommen für ihre Klasse eigene Linien und Stempel.
+Beim Lesen und Rechtschreiben liest Berli die gesuchten Wörter und Texte absichtlich nicht vor.
 
 **Eine Sprache**: Beim ersten Start (und jederzeit im Elternbereich) wählen Eltern Deutsch oder Italiano. Dann läuft
 alles in dieser Sprache – Texte, Stimme und Spielinhalte: italienische Anlaute, Reime, Silben und Buchstabennamen,
@@ -26,13 +31,13 @@ nur Buchstaben des italienischen Alphabets beim Nachspuren. Der Fortschritt blei
 
 So funktioniert Berli:
 
-- **Berlis Bahn** mit 8 Linien (`src/data/path.ts`). Jede Linie: Lektionen → **großes Quiz** (alle Spiele der Linie
+- **Berlis Bahn** mit 8 Linien pro Klasse (`src/data/path.ts`). Jede Linie: Lektionen → **großes Quiz** (alle Spiele der Linie
   gemischt) → **Wundertüte** (zweimal antippen). Die Strecke scrollt automatisch zur aktuellen Lektion; die
   Linien-Kopfzeile bleibt oben stehen und hat einen „Weiter“-Knopf.
 - **Stempel**: Wiederholen einer geschafften Lektion spielt sie eine Stufe schwerer. ●○○ → ●●○ → ●●● = ⭐ Profi.
 - **Lektion**: Falsch → die Antwort wird markiert, nochmal versuchen auf derselben Frage. Nach zwei Fehlversuchen
   zeigt Berli die Lösung, die Frage kommt am Ende noch einmal. Kein Herz-System, keine Sperre.
-  Text-Antworten werden vorgelesen. Soundeffekte und Vibration.
+  Soundeffekte und Vibration.
 - **Ende einer Lektion**: gefahrene km, Bonus-Chips, ⭐⭐⭐, dann „Tage mit Berli“ 🐾 und Berlis Heute-Zettel.
 - **Heute-Zettel**: täglich das km-Tagesziel plus zwei wechselnde Aufgaben. Alles geschafft → Wundertüte mit 🌰 und Sticker.
 - **Kastanien 🌰** für Lektionen, Wundertüten, den Heute-Zettel und Medaillen. Im **Kiosk**: Sticker, Kleidung für
@@ -60,7 +65,24 @@ So funktioniert Berli:
 | Welt | Mein Berlin | Fernsehturm, Spree, Ampelmännchen, 112 … |
 | Welt | Schulweg & Schule | Ampel, Zebrastreifen, Schulranzen, Schulregeln |
 
-Jedes Spiel hat 3 Stufen. Im freien Üben gilt: zwei starke Runden hintereinander → eine Stufe höher, zwei schwache → eine
+Dazu kommen in den Klassen 1 bis 3 (Inhalte in `src/data/school/`):
+
+| Bereich | Spiel | Trainiert |
+|---|---|---|
+| Sprache | Lesen | Wörter, Sätze und Texte selbst lesen |
+| Sprache | Richtig schreiben | Rechtschreibung Schritt für Schritt |
+| Sprache | Der, die, das | Artikel, Einzahl und Mehrzahl |
+| Sprache | Wörter-Werkstatt | Wortarten, Verbformen, Zeiten, Satzteile |
+| Zahlen | Zahlen | Mengen, Nachbarn, Stellenwerte, Runden |
+| Zahlen | Einmaleins | Malnehmen und Teilen |
+| Zahlen | Geld | Münzen und Scheine, Preise, Rückgeld |
+| Zahlen | Messen | Längen, Gewichte, Liter, Zeit |
+| Denken | Rechengeschichten | Sachaufgaben |
+| Welt | Natur & Wissen | Tiere, Pflanzen, Körper, Wetter, Technik |
+
+Viele Vorschul-Spiele wachsen mit, zum Beispiel Plus und Minus bis 20, 100 und 1000 oder die Uhr bis zur Minute.
+
+Jedes Spiel hat 3 Stufen pro Klasse. Im freien Üben gilt: zwei starke Runden hintereinander → eine Stufe höher, zwei schwache → eine
 Stufe zurück. Auf Deutsch sprechen Lautspiele Laute („mmm“), keine Buchstabennamen; auf Italienisch Buchstabennamen („emme“).
 
 ## Elternbereich
